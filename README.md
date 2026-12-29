@@ -59,23 +59,36 @@ explaining the concepts and expected output shown in comments.
 
 ## How to run
 
-From the repository root:
+From the repository root, using `make`:
 
 ```sh
-# Build everything
-go build ./...
+# Build everything and run go vet
+make
+
+# Compile all steps
+make build
 
 # Run an individual step
-go run ./steps/01-setup-and-parsing
+make run-01-setup-and-parsing
+make run-02-parsing-directories
+# ... through run-11-combined-tool-codegen
 
-# Run a step with arguments (steps 09-11 read from examples/)
-go run ./steps/09-combined-tool-rename examples/input.go debug verbose
-go run ./steps/10-combined-tool-deadcode examples/multi
-go run ./steps/11-combined-tool-codegen examples/input.go Circle
+# Run steps with arguments (steps 09-11 read from examples/)
+make run-09-combined-tool-rename   # renames Add -> Sum in examples/input.go
+make run-10-combined-tool-deadcode # scans examples/multi for dead code
+make run-11-combined-tool-codegen  # generates a String() method
+
+# Run all steps in sequence (sanity check)
+make run-all
+
+# Other utilities
+make vet   # run go vet
+make fmt   # run go fmt
+make clean # clean build cache
 ```
 
-All steps are standard-library only, so `go run` works with no `go get` or
-`go mod tidy` required (the `go.sum` is present for reproducibility).
+All steps are standard-library only, so no `go get` or `go mod tidy` is required
+(the `go.sum` is present for reproducibility).
 
 ## Key `go/ast` concepts
 
