@@ -31,3 +31,26 @@ make run-07-comments-and-comment-map
   would require valid positions and adding it to `f.Comments`.
 - Iterate `f.Decls` and look up `cm[decl]` instead of ranging the map to keep
   output deterministic.
+
+## Things to try
+
+1. Change the detach target from `Greet` to `Area` and the attach target from
+   `Area` to `Greet`; confirm the booleans flip and the new doc is set.
+2. Print the comment groups associated with the `Circle` type declaration from
+   `cm` (look up both the `GenDecl` and its `TypeSpec` and compare).
+3. Remove `parser.ParseComments` and observe that doc comments and `f.Comments`
+   become empty.
+4. Stretch: synthesize a comment with a valid `Slash` position copied from
+   `Greet`'s existing doc, append it to `f.Comments`, attach it as `Area.Doc`,
+   and print the file with `format.Node` to see the comment survive.
+
+## Exercises
+
+Implement the stubs in `exercise.go`; `exercise_test.go` verifies them. Run:
+
+```sh
+make exercise-07-comments-and-comment-map
+```
+
+Exercise files use the `exercise` build tag, so `make test` ignores them until
+you opt in.

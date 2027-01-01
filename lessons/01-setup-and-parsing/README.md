@@ -43,3 +43,25 @@ Number of imports: 2
   that parsed the file.
 - This tutorial parses with `parser.SkipObjectResolution` everywhere; real
   identifier resolution needs `go/types` (see Go-Types-Tutorial).
+
+## Things to try
+
+1. Print `len(f.Comments)` with and without `parser.ParseComments`; confirm
+   comments disappear from the AST.
+2. Count top-level `*ast.FuncDecl`s in `f.Decls` and print the count (compare
+   with the total declaration count).
+3. Parse a different file (e.g. `examples/multi/a.go`) and check that the
+   package name and declaration list change accordingly.
+4. Stretch: resolve `imp.Pos()` and print the import path without the extra
+   `%q` quoting (note `Path.Value` already includes quotes).
+
+## Exercises
+
+Implement the stubs in `exercise.go`; `exercise_test.go` verifies them. Run:
+
+```sh
+make exercise-01-setup-and-parsing
+```
+
+Exercise files use the `exercise` build tag, so `make test` ignores them until
+you opt in.

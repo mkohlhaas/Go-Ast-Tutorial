@@ -38,3 +38,27 @@ Then it lists the ambiguities:
 - For real resolution see Go-Types-Tutorial lessons 02 (identifiers), 04
   (objects/scopes), and 09 (running `types.Config.Check` yourself); package
   loading is covered by Go-Packages-Tutorial.
+
+## Things to try
+
+1. Add a `for i := 0; i < 3; i++` loop and a `for k := range []int{1}` loop to
+   `demo`; extend `identRole` with `*ast.ForStmt`/`*ast.RangeStmt` cases so `i`
+   and `k` classify as `:=` declarations.
+2. Change `demo` to include `type S struct{ X, Y int }` with multiple field
+   names in one `*ast.Field`; confirm both `X` and `Y` are classified as
+   field/param declarations.
+3. Add a call like `T{K: 0}.K`; see how the selector `.K` and composite-literal
+   key `K` still differ (and notice the literal `K` remains unresolved).
+4. Stretch: print a summary of how many identifiers are declarations vs
+   references, then argue which of those counts would change with `go/types`.
+
+## Exercises
+
+Implement the stubs in `exercise.go`; `exercise_test.go` verifies them. Run:
+
+```sh
+make exercise-08-ast-objects-and-scopes
+```
+
+Exercise files use the `exercise` build tag, so `make test` ignores them until
+you opt in.

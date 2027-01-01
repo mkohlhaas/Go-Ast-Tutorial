@@ -44,7 +44,11 @@ Go-Ast-Tutorial/
 Each lesson is a standalone program with inline
 comments explaining the concepts and expected output shown in comments. Every
 lesson directory also has its own `README.md` with goals, key APIs, run
-commands, and output excerpts.
+commands, output excerpts, a **Things to try** section with open-ended
+experiments, and a `exercise.go` / `exercise_test.go` pair. Exercise files carry
+the `exercise` build tag: implement the stubs in `exercise.go`, then run
+`make exercise-NN-name` (or `make exercises` for all). They are excluded from
+`make test` so the golden suite stays green until you opt in.
 
 ## Table of lessons
 
@@ -78,6 +82,12 @@ make build
 
 # Run the golden-output tests for every lesson
 make test
+
+# Run the exercise tests for every lesson
+make exercises
+
+# Run one lesson's exercise tests
+make exercise-01-setup-and-parsing
 
 # Regenerate golden files after an intentional output change
 make update-golden

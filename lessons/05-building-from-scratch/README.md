@@ -48,3 +48,26 @@ Then `ast.IsExported("Add") == true` and `ast.IsExported("add") == false`.
 - Output is verified against `testdata/05-building-from-scratch.golden`.
 - `ast.NewObj` / `ast.Object` are deprecated; this lesson no longer
   demonstrates them. Identifier resolution belongs in `go/types`.
+
+## Things to try
+
+1. Add a `const Pi = 3.14` declaration (`token.CONST`, `*ast.ValueSpec`) and
+   append it to `file.Decls`; rebuild the output with `format.Node`.
+2. Add a method `func (p Point) Sum() int { return p.X + p.Y }` by setting
+   `Recv` on a `*ast.FuncDecl` and referencing `p` in a `SelectorExpr`.
+3. Change `addFunc`'s result list to multiple results or add an unnamed
+   parameter; observe how `format.Node` prints it.
+4. Stretch: give one node a real position (parse a snippet and reuse its
+   `token.FileSet`/position) and see the `ast.Print` dump change from `-` to a
+   file:line:column location.
+
+## Exercises
+
+Implement the stubs in `exercise.go`; `exercise_test.go` verifies them. Run:
+
+```sh
+make exercise-05-building-from-scratch
+```
+
+Exercise files use the `exercise` build tag, so `make test` ignores them until
+you opt in.

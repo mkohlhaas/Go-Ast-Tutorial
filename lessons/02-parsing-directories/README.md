@@ -33,3 +33,25 @@ file count (`2`).
   demonstrate dead-code detection.
 - For real package loading (modules, build tags, test variants), see
   Go-Packages-Tutorial Phases 1–2 and 6.
+
+## Things to try
+
+1. Add `examples/multi/c.go` with `package multipkg` and a `const Max = 10`;
+   run again and find it in the sorted declaration output.
+2. Add a filter in `parseDir` that skips files starting with `_` (or skips
+   `*_test.go`) and verify the total file count.
+3. Create a second package in the same directory (e.g. a file with
+   `package other`) and observe that `pkgs` now has two groups; extend the
+   output to print each package's file count.
+4. Stretch: sort declaration names within each file before printing them.
+
+## Exercises
+
+Implement the stubs in `exercise.go`; `exercise_test.go` verifies them. Run:
+
+```sh
+make exercise-02-parsing-directories
+```
+
+Exercise files use the `exercise` build tag, so `make test` ignores them until
+you opt in.

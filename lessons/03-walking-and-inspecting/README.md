@@ -33,3 +33,27 @@ make run-03-walking-and-inspecting
 - A `Visitor.Visit` returning `nil` stops descent — remember to return the
   visitor itself when counting descendants.
 - `ast.Filter` filters *names*, not node kinds.
+
+## Things to try
+
+1. Change the `ast.Filter` predicate to keep only names starting with `G`
+   (e.g. `Greet`) and observe `FilterDecl`'s return value; inspect what was
+   trimmed from `Greet`'s `FuncDecl`.
+2. In `callCounterVisitor.Visit`, return `nil` when the node is a
+   `*ast.CallExpr` (after counting it). Confirm nested calls inside an argument
+   are no longer visited, while sibling calls still are.
+3. Use `ast.FilterFile` on a fresh parse of `examples/input.go` to keep only
+   the top-level name `Add`, then print the remaining declarations.
+4. Stretch: replace the `ast.Inspect` early-stop demo with an `ast.Walk`
+   visitor that stops descent at the first `*ast.FuncDecl`.
+
+## Exercises
+
+Implement the stubs in `exercise.go`; `exercise_test.go` verifies them. Run:
+
+```sh
+make exercise-03-walking-and-inspecting
+```
+
+Exercise files use the `exercise` build tag, so `make test` ignores them until
+you opt in.

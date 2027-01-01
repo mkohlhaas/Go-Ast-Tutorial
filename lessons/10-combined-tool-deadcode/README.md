@@ -39,3 +39,27 @@ make run-10-combined-tool-deadcode
 - Purely syntactic: a local shadowing a package name or a selector field with
   the same text counts as a use. For precise analysis use `go/types`
   (`Info.Uses`) — see Go-Packages-Tutorial Phase 9.
+
+## Things to try
+
+1. Remove `helper` from `examples/multi/b.go`; the zero-use report becomes
+   `(none)`. (Also update the Lesson 02 golden since the declaration list
+   changes.)
+2. Add an exported unused function `func Unused() {}` and an unexported one
+   `func unused() {}`; confirm only the unexported one is reported.
+3. Add `func helper() int { return 2 }` used from another file via a function
+   call; confirm its `refs` count becomes 1 and it disappears from the report.
+4. Stretch: detect an unused **method** too by collecting method names and
+   counting selector uses — and note where this naive approach breaks (same
+   method name on another type).
+
+## Exercises
+
+Implement the stubs in `exercise.go`; `exercise_test.go` verifies them. Run:
+
+```sh
+make exercise-10-combined-tool-deadcode
+```
+
+Exercise files use the `exercise` build tag, so `make test` ignores them until
+you opt in.

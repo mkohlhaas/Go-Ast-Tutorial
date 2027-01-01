@@ -41,3 +41,27 @@ func (s Circle) String() string {
   for your type's `fmt.Stringer` semantics.
 - For type-driven code generation (formatting by field type: strings, slices,
   pointers, interfaces) see Go-Types-Tutorial lesson 10.
+
+## Things to try
+
+1. Add `type Rect struct { Width, Height float64 }` to `examples/input.go` and
+   set `LESSON_ARGS_11-combined-tool-codegen` in the Makefile to
+   `examples/input.go Rect`; check the generated format string has both fields.
+2. Add an embedded field (`type Box struct { Circle }`) to `examples/input.go`
+   and generate `String()` for `Box`; observe the embedded field is skipped,
+   and try including its promoted field `Radius` via selector `s.Radius`.
+3. Switch the generated method to a pointer receiver (`Recv` type
+   `*ast.StarExpr{X: recvType}`) and compare the printed signature.
+4. Stretch: generate a format verb based on the field's syntactic type
+   (`string` → `%q`, otherwise `%v`) after finding the matching `*ast.Field.Type`.
+
+## Exercises
+
+Implement the stubs in `exercise.go`; `exercise_test.go` verifies them. Run:
+
+```sh
+make exercise-11-combined-tool-codegen
+```
+
+Exercise files use the `exercise` build tag, so `make test` ignores them until
+you opt in.
