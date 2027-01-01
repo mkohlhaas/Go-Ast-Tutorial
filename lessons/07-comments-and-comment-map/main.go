@@ -8,7 +8,7 @@ import (
 )
 
 func main() {
-	// Step 07: Comments and comment map
+	// Lesson 07: Comments and comment map
 	//
 	// Key concepts:
 	//   - ast.Comment: a single comment line/block (Text string, Pos/End).
@@ -105,7 +105,7 @@ func main() {
 	// adding it to f.Comments.
 	newGroup := &ast.CommentGroup{
 		List: []*ast.Comment{
-			{Text: "// Added by tutorial step 07"},
+			{Text: "// Added by tutorial lesson 07"},
 		},
 	}
 	for _, decl := range f.Decls {

@@ -13,7 +13,7 @@ import (
 )
 
 func main() {
-	// Step 11: Combined tool - code generation
+	// Lesson 11: Combined tool - code generation
 	//
 	// Generates a String() method for a struct by inspecting the AST.
 	//
@@ -26,8 +26,8 @@ func main() {
 	// prints the generated method formatted with go/format.Node.
 
 	if len(osArgs()) < 2 {
-		fmt.Println("Usage: go run ./steps/11-combined-tool-codegen <file> <structName>")
-		fmt.Println("Example: go run ./steps/11-combined-tool-codegen examples/input.go Circle")
+		fmt.Println("Usage: 11-combined-tool-codegen <file> <structName>")
+		fmt.Println("Example: examples/input.go Circle")
 		return
 	}
 	filePath, structName := osArgs()[0], osArgs()[1]

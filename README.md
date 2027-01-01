@@ -20,14 +20,14 @@ Go-Ast-Tutorial/
 ├── go.mod                          module github.com/schmidh/go-ast-tutorial, go 1.27
 ├── README.md                       this file
 ├── Makefile                        build/vet/run/golden-test targets
-├── steps_test.go                   golden-output tests for every step
-├── testdata/                       golden stdout files (one per step)
+├── lessons_test.go                   golden-output tests for every lesson
+├── testdata/                       golden stdout files (one per lesson)
 ├── examples/
-│   ├── input.go                    sample Go source used across steps
+│   ├── input.go                    sample Go source used across lessons
 │   └── multi/
 │       ├── a.go                    multi-file package (package multipkg)
 │       └── b.go                    includes an unused unexported helper
-└── steps/
+└── lessons/
     ├── 01-setup-and-parsing/
     ├── 02-parsing-directories/
     ├── 03-walking-and-inspecting/
@@ -41,53 +41,58 @@ Go-Ast-Tutorial/
     └── 11-combined-tool-codegen/
 ```
 
-Each step is a standalone `go run ./steps/NN-name` program with inline comments
-explaining the concepts and expected output shown in comments.
+Each lesson is a standalone program with inline
+comments explaining the concepts and expected output shown in comments. Every
+lesson directory also has its own `README.md` with goals, key APIs, run
+commands, and output excerpts.
 
-## Table of steps
+## Table of lessons
 
-| Step | File | What it covers |
+| Lesson | File | What it covers |
 |------|------|----------------|
-| 01 | `steps/01-setup-and-parsing/main.go` | `token.FileSet`, `parser.ParseFile`, `ast.File`, positions, `parser.SkipObjectResolution` |
-| 02 | `steps/02-parsing-directories/main.go` | Manual directory parsing (`os.ReadDir` + `ParseFile`), grouping files by package clause |
-| 03 | `steps/03-walking-and-inspecting/main.go` | `ast.Inspect`, `ast.Walk`, `ast.Visitor`, `ast.Filter`, common node types |
-| 04 | `steps/04-printing-and-formatting/main.go` | `ast.Print`, `printer.Fprint`, `printer.Config`, `go/format.Source`, `go/format.Node`, `printer.CommentedNode` |
-| 05 | `steps/05-building-from-scratch/main.go` | Constructing `ast.File`, `GenDecl`, `FuncDecl`, `ast.NewIdent`, `ast.IsExported` |
-| 06 | `steps/06-modifying-existing-ast/main.go` | Mutating nodes, renaming identifiers, adding/removing imports and statements |
-| 07 | `steps/07-comments-and-comment-map/main.go` | `ast.Comment`, `ast.CommentGroup`, `ast.NewCommentMap`, attaching/detaching comments |
-| 08 | `steps/08-ast-objects-and-scopes/main.go` | Syntactic identifier roles based on context, and what syntax cannot resolve |
-| 09 | `steps/09-combined-tool-rename/main.go` | Rename an identifier across an AST, then format output |
-| 10 | `steps/10-combined-tool-deadcode/main.go` | Find unexported identifiers with zero uses across a package |
-| 11 | `steps/11-combined-tool-codegen/main.go` | Generate a `String()` method for a struct by inspecting the AST |
+| 01 | `lessons/01-setup-and-parsing/main.go` | `token.FileSet`, `parser.ParseFile`, `ast.File`, positions, `parser.SkipObjectResolution` |
+| 02 | `lessons/02-parsing-directories/main.go` | Manual directory parsing (`os.ReadDir` + `ParseFile`), grouping files by package clause |
+| 03 | `lessons/03-walking-and-inspecting/main.go` | `ast.Inspect`, `ast.Walk`, `ast.Visitor`, `ast.Filter`, common node types |
+| 04 | `lessons/04-printing-and-formatting/main.go` | `ast.Print`, `printer.Fprint`, `printer.Config`, `go/format.Source`, `go/format.Node`, `printer.CommentedNode` |
+| 05 | `lessons/05-building-from-scratch/main.go` | Constructing `ast.File`, `GenDecl`, `FuncDecl`, `ast.NewIdent`, `ast.IsExported` |
+| 06 | `lessons/06-modifying-existing-ast/main.go` | Mutating nodes, renaming identifiers, adding/removing imports and statements |
+| 07 | `lessons/07-comments-and-comment-map/main.go` | `ast.Comment`, `ast.CommentGroup`, `ast.NewCommentMap`, attaching/detaching comments |
+| 08 | `lessons/08-ast-objects-and-scopes/main.go` | Syntactic identifier roles based on context, and what syntax cannot resolve |
+| 09 | `lessons/09-combined-tool-rename/main.go` | Rename an identifier across an AST, then format output |
+| 10 | `lessons/10-combined-tool-deadcode/main.go` | Find unexported identifiers with zero uses across a package |
+| 11 | `lessons/11-combined-tool-codegen/main.go` | Generate a `String()` method for a struct by inspecting the AST |
 
 ## How to run
 
 From the repository root, using `make`:
 
 ```sh
-# Build everything and run go vet
+# Show help (default target)
 make
 
-# Compile all steps
+# Build everything and run go vet
+make all
+
+# Compile all lessons
 make build
 
-# Run the golden-output tests for every step
+# Run the golden-output tests for every lesson
 make test
 
 # Regenerate golden files after an intentional output change
 make update-golden
 
-# Run an individual step
+# Run an individual lesson
 make run-01-setup-and-parsing
 make run-02-parsing-directories
 # ... through run-11-combined-tool-codegen
 
-# Run steps with arguments (steps 09-11 read from examples/)
+# Run lessons with arguments (lessons 09-11 read from examples/)
 make run-09-combined-tool-rename   # renames debug -> verbose in examples/input.go
 make run-10-combined-tool-deadcode # scans examples/multi for dead code
 make run-11-combined-tool-codegen  # generates a String() method for Circle
 
-# Run all steps in sequence (sanity check)
+# Run all lessons in sequence (sanity check)
 make run-all
 
 # Other utilities
@@ -96,7 +101,7 @@ make fmt   # run go fmt
 make clean # clean build cache
 ```
 
-All steps are standard-library only, so no `go get` or `go mod tidy` is required.
+All lessons are standard-library only, so no `go get` or `go mod tidy` is required.
 
 ## Key `go/ast` concepts
 
@@ -127,7 +132,7 @@ All steps are standard-library only, so no `go get` or `go mod tidy` is required
 
 There is no modern syntax-only replacement for `ast.Object`/`ast.Scope`/
 `ast.Package`/`ast.NewPackage`; they are deprecated because correct identifier
-resolution requires type information. Step 08 demonstrates the gap they used to
+resolution requires type information. Lesson 08 demonstrates the gap they used to
 paper over; real resolution lives in `go/types`.
 
 ## Sibling projects
@@ -142,15 +147,15 @@ paper over; real resolution lives in `go/types`.
 Go-Packages is `go/packages`-first; Go-Types is the place for core `go/types`.
 None of the four teaches `go/analysis` or SSA yet.
 
-### Go deeper from specific steps
+### Go deeper from specific lessons
 
-- Step 02/10 — loading real packages: Go-Packages-Tutorial Phases 1–2, 6.
-- Step 06 — import editing and AST mutation: Go-Astutil-Tutorial steps 01–12.
-- Step 08 — objects/scopes: Go-Types-Tutorial lessons 02, 04, 09.
-- Step 09 — scope-aware rename: Go-Types-Tutorial lesson 02 (`ObjectOf`) +
+- Lesson 02/10 — loading real packages: Go-Packages-Tutorial Phases 1–2, 6.
+- Lesson 06 — import editing and AST mutation: Go-Astutil-Tutorial lessons 01–12.
+- Lesson 08 — objects/scopes: Go-Types-Tutorial lessons 02, 04, 09.
+- Lesson 09 — scope-aware rename: Go-Types-Tutorial lesson 02 (`ObjectOf`) +
   Go-Astutil-Tutorial `Apply`/`Cursor` for the rewrite.
-- Step 10 — unused code: Go-Packages-Tutorial Phase 9.
-- Step 11 — code generation: Go-Types-Tutorial lesson 10.
+- Lesson 10 — unused code: Go-Packages-Tutorial Phase 9.
+- Lesson 11 — code generation: Go-Types-Tutorial lesson 10.
 
 ## License
 

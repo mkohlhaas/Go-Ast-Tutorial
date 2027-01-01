@@ -8,7 +8,7 @@ import (
 )
 
 func main() {
-	// Step 05: Building an AST from scratch
+	// Lesson 05: Building an AST from scratch
 	//
 	// Key concepts:
 	//   - ast.File: root node (Name, Decls, Imports).

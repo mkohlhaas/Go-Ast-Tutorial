@@ -8,7 +8,7 @@ import (
 )
 
 func main() {
-	// Step 01: Setup and parsing
+	// Lesson 01: Setup and parsing
 	//
 	// Key concepts:
 	//   - token.FileSet: tracks file positions (line/column/offset) across one or more files.

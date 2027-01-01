@@ -12,7 +12,7 @@ import (
 )
 
 func main() {
-	// Step 10: Combined tool - dead code detection
+	// Lesson 10: Combined tool - dead code detection
 	//
 	// Finds unexported top-level identifiers with zero uses across a package.
 	//
@@ -34,8 +34,8 @@ func main() {
 	//   (see sibling Go-Packages-Tutorial, Phase 9).
 
 	if len(osArgs()) < 1 {
-		fmt.Println("Usage: go run ./steps/10-combined-tool-deadcode <directory>")
-		fmt.Println("Example: go run ./steps/10-combined-tool-deadcode examples/multi")
+		fmt.Println("Usage: 10-combined-tool-deadcode <directory>")
+		fmt.Println("Example: examples/multi")
 		return
 	}
 	dir := osArgs()[0]

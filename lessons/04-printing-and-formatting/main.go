@@ -10,7 +10,7 @@ import (
 )
 
 func main() {
-	// Step 04: Printing and formatting
+	// Lesson 04: Printing and formatting
 	//
 	// Key concepts:
 	//   - ast.Print: writes a debug dump of an AST node (for debugging).

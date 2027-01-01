@@ -13,7 +13,7 @@ import (
 var update = flag.Bool("update", false, "update golden files in testdata/")
 
 // Each entry matches the documented invocation in the Makefile.
-var steps = []struct {
+var lessons = []struct {
 	name string
 	args []string
 }{
@@ -39,12 +39,12 @@ func repoRoot(t *testing.T) string {
 	return filepath.Dir(file)
 }
 
-func TestSteps(t *testing.T) {
+func TestLessons(t *testing.T) {
 	root := repoRoot(t)
-	// The steps run in subprocesses, whose file access is invisible to Go's
-	// test cache. Read their inputs here so edits to steps/ or examples/
+	// The lessons run in subprocesses, whose file access is invisible to Go's
+	// test cache. Read their inputs here so edits to lessons/ or examples/
 	// invalidate cached test results.
-	for _, dir := range []string{"steps", "examples"} {
+	for _, dir := range []string{"lessons", "examples"} {
 		err := filepath.WalkDir(filepath.Join(root, dir), func(path string, d os.DirEntry, err error) error {
 			if err != nil || d.IsDir() {
 				return err
@@ -62,18 +62,18 @@ func TestSteps(t *testing.T) {
 		goBin = "go"
 	}
 
-	for _, step := range steps {
-		step := step
-		t.Run(step.name, func(t *testing.T) {
-			bin := filepath.Join(t.TempDir(), step.name)
+	for _, lesson := range lessons {
+		lesson := lesson
+		t.Run(lesson.name, func(t *testing.T) {
+			bin := filepath.Join(t.TempDir(), lesson.name)
 
-			build := exec.Command(goBin, "build", "-o", bin, "./steps/"+step.name)
+			build := exec.Command(goBin, "build", "-o", bin, "./lessons/"+lesson.name)
 			build.Dir = root
 			if out, err := build.CombinedOutput(); err != nil {
 				t.Fatalf("build failed: %v\n%s", err, out)
 			}
 
-			cmd := exec.Command(bin, step.args...)
+			cmd := exec.Command(bin, lesson.args...)
 			cmd.Dir = root
 			var stdout, stderr bytes.Buffer
 			cmd.Stdout = &stdout
@@ -85,7 +85,7 @@ func TestSteps(t *testing.T) {
 				t.Fatalf("unexpected stderr:\n%s", stderr.String())
 			}
 
-			goldenPath := filepath.Join(root, "testdata", step.name+".golden")
+			goldenPath := filepath.Join(root, "testdata", lesson.name+".golden")
 			if *update {
 				if err := os.MkdirAll(filepath.Dir(goldenPath), 0o755); err != nil {
 					t.Fatal(err)
@@ -102,7 +102,7 @@ func TestSteps(t *testing.T) {
 			}
 			if stdout.String() != string(want) {
 				t.Fatalf("output mismatch for %s\n--- want ---\n%s\n--- got ---\n%s",
-					step.name, want, stdout.String())
+					lesson.name, want, stdout.String())
 			}
 		})
 	}

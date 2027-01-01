@@ -10,14 +10,14 @@ import (
 )
 
 func main() {
-	// Step 06: Modifying an existing AST
+	// Lesson 06: Modifying an existing AST
 	//
 	// Key concepts:
 	//   - AST nodes are mutable: you can change fields in place.
 	//   - Renaming an identifier: change the .Name field of *ast.Ident.
 	//     NOTE: ast.Ident is just a name token; it does not carry scope
 	//     information, so renaming all uses of a name is textual/syntactic
-	//     unless you resolve objects (see step 08).
+	//     unless you resolve objects (see lesson 08).
 	//   - Adding/removing imports: edit the import *ast.GenDecl's Specs (the
 	//     printer prints Decls; f.Imports is only a convenience index).
 	//   - Adding/removing statements: edit a *ast.BlockStmt.List []ast.Stmt.

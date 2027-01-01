@@ -10,7 +10,7 @@ import (
 )
 
 func main() {
-	// Step 09: Combined tool - rename an identifier across an AST
+	// Lesson 09: Combined tool - rename an identifier across an AST
 	//
 	// This is a mini refactoring tool: it renames an identifier (syntactic
 	// rename across all *ast.Ident nodes with matching name) in a package,
@@ -21,8 +21,8 @@ func main() {
 	// you'd need go/types (see sibling Go-Packages-Tutorial).
 
 	if len(osArgs()) < 3 {
-		fmt.Println("Usage: go run ./steps/09-combined-tool-rename <file> <old> <new>")
-		fmt.Println("Example: go run ./steps/09-combined-tool-rename examples/input.go debug verbose")
+		fmt.Println("Usage: 09-combined-tool-rename <file> <old> <new>")
+		fmt.Println("Example: examples/input.go debug verbose")
 		return
 	}
 	args := osArgs()

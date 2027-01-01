@@ -12,7 +12,7 @@ import (
 )
 
 func main() {
-	// Step 02: Parsing directories
+	// Lesson 02: Parsing directories
 	//
 	// Key concepts:
 	//   - A Go package is a set of files sharing the same package clause

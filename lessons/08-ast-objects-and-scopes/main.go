@@ -20,7 +20,7 @@ func f(param string) {
 `
 
 func main() {
-	// Step 08: What syntax alone can (and can't) resolve
+	// Lesson 08: What syntax alone can (and can't) resolve
 	//
 	// Key points:
 	//   - go/ast gives you identifiers, positions, and structure — not meaning.
@@ -28,7 +28,7 @@ func main() {
 	//     ast.Object/ast.Scope/ast.Package resolution APIs are deprecated
 	//     because identifier resolution cannot be computed correctly without
 	//     type information.
-	//   - This step only *guesses* an identifier's syntactic role from its
+	//   - This lesson only *guesses* an identifier's syntactic role from its
 	//     parent node. It does not build a scope stack or resolve uses.
 	//   - Real resolution lives in go/types (types.Info.Defs, Uses, Scopes,
 	//     ObjectOf). See Go-Types-Tutorial lessons 02, 04, 09; package loading

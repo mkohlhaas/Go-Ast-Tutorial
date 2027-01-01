@@ -8,7 +8,7 @@ import (
 )
 
 func main() {
-	// Step 03: Walking and inspecting the AST
+	// Lesson 03: Walking and inspecting the AST
 	//
 	// Key concepts:
 	//   - ast.Node: interface implemented by every AST node (Pos() method).
