@@ -6,28 +6,32 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
+	"path/filepath"
+	"sort"
+	"strings"
 )
 
 func main() {
 	// Step 10: Combined tool - dead code detection
 	//
-	// Finds unexported identifiers with zero uses across a package.
+	// Finds unexported top-level identifiers with zero uses across a package.
 	//
 	// Approach (pure go/ast, no go/types):
-	//   1. Parse all files in the package directory.
-	//   2. Collect all unexported top-level object names (vars, funcs, types,
-	//      consts) declared in the package.
-	//   3. Count references to each name as *ast.Ident across the package.
-	//      (Each declaration counts as one reference, so "zero uses" means
-	//      total references == 1, i.e. only the declaration itself.)
-	//   4. Report names that are unexported and referenced only once.
+	//   1. Parse all files in the package directory (grouped by package name).
+	//   2. Collect unexported/exported top-level object names (vars, consts,
+	//      types, funcs — not methods) and remember their declaration
+	//      *ast.Ident nodes.
+	//   3. Count references to each name as *ast.Ident across the package,
+	//      skipping the declaration identifier itself (matched by pointer).
+	//   4. Report unexported names with zero references.
 	//
 	// Limitations:
 	//   - Purely syntactic: a local variable shadowing a package name counts
-	//     as a "use" of the package name.
-	//   - No type info, so overloaded method names etc. are treated by text.
+	//     as a "use" of the package name, and selector fields with the same
+	//     text count too.
+	//   - No type info, so method names are not analyzed here.
 	//   For precise dead-code analysis, use go/types/go/analysis
-	//   (see sibling Go-Packages-Tutorial).
+	//   (see sibling Go-Packages-Tutorial, Phase 9).
 
 	if len(osArgs()) < 1 {
 		fmt.Println("Usage: go run ./steps/10-combined-tool-deadcode <directory>")
@@ -37,45 +41,59 @@ func main() {
 	dir := osArgs()[0]
 
 	fset := token.NewFileSet()
-	pkgs, err := parser.ParseDir(fset, dir, nil, parser.ParseComments)
+	pkgs, err := parseDir(fset, dir)
 	if err != nil {
 		fmt.Println("parse dir error:", err)
 		return
 	}
-
-	// Pick the single package.
-	var target *ast.Package
-	for _, pkg := range pkgs {
-		target = pkg
-		break
-	}
-	if target == nil {
+	if len(pkgs) == 0 {
 		fmt.Println("no package found")
 		return
 	}
 
-	// Collect declared unexported names -> count of references (init 1 for decl itself).
-	declared := make(map[string]int) // name -> reference count
-	collectDeclared(target, declared)
+	// Pick the single package (sorted for determinism).
+	pkgNames := make([]string, 0, len(pkgs))
+	for name := range pkgs {
+		pkgNames = append(pkgNames, name)
+	}
+	sort.Strings(pkgNames)
+	pkgName := pkgNames[0]
+	files := pkgs[pkgName]
 
-	// Count identifier usages across all files.
-	for _, f := range target.Files {
+	// Collect top-level declared names and their declaration identifiers.
+	declIdents := make(map[string]*ast.Ident)
+	collectDeclared(files, declIdents)
+
+	// Count identifier occurrences across all files, excluding declaration ids.
+	uses := make(map[string]int)
+	isDecl := make(map[*ast.Ident]bool, len(declIdents))
+	for _, id := range declIdents {
+		isDecl[id] = true
+	}
+	for _, f := range files {
 		ast.Inspect(f, func(n ast.Node) bool {
-			if id, ok := n.(*ast.Ident); ok {
-				if _, known := declared[id.Name]; known {
-					declared[id.Name]++
+			if id, ok := n.(*ast.Ident); ok && !isDecl[id] {
+				if _, known := declIdents[id.Name]; known {
+					uses[id.Name]++
 				}
 			}
 			return true
 		})
 	}
 
-	// Report unexported names with zero real uses (count == 1, i.e. only decl).
-	fmt.Printf("=== Unexported identifiers with zero uses in package %s ===\n", target.Name)
+	names := make([]string, 0, len(declIdents))
+	for name := range declIdents {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+
+	// Report unexported names with zero uses.
+	fmt.Printf("=== Unexported identifiers with zero uses in package %s ===\n", pkgName)
 	found := false
-	for name, count := range declared {
-		if !ast.IsExported(name) && count <= 1 {
-			fmt.Printf("  %-15s declared, %d reference(s) total (zero uses)\n", name, count)
+	for _, name := range names {
+		if !ast.IsExported(name) && uses[name] == 0 {
+			pos := fset.Position(declIdents[name].Pos())
+			fmt.Printf("  %-15s declared at %s, 0 references\n", name, pos)
 			found = true
 		}
 	}
@@ -85,27 +103,27 @@ func main() {
 
 	// Also list all declared names for context.
 	fmt.Println("\n=== All declared identifiers ===")
-	for name, count := range declared {
+	for _, name := range names {
 		exported := ast.IsExported(name)
-		fmt.Printf("  %-15s exported=%-5v refs=%d\n", name, exported, count)
+		fmt.Printf("  %-15s exported=%-5v refs=%d\n", name, exported, uses[name])
 	}
 
-	// Expected output (excerpt, depends on examples/multi content):
+	// Expected output (excerpt) for examples/multi:
 	// === Unexported identifiers with zero uses in package multipkg ===
-	//   (none)
+	//   helper          declared at examples/multi/b.go:17:6, 0 references
+	//
 	// === All declared identifiers ===
-	//   Person          exported=false refs=1
-	//   SayHello        exported=true  refs=1
-	//   Add             exported=true  refs=1
-	//   Subtract        exported=true  refs=1
-	//   Counter         exported=false refs=1
-	//   Inc             exported=true  refs=1
+	//   Add             exported=true  refs=0
+	//   Counter         exported=true  refs=1
+	//   Person          exported=true  refs=1
+	//   Subtract        exported=true  refs=0
+	//   helper          exported=false refs=0
 }
 
-// collectDeclared records top-level declared names (unexported) in the package.
-// Each starts with a reference count of 1 (the declaration itself).
-func collectDeclared(pkg *ast.Package, declared map[string]int) {
-	for _, f := range pkg.Files {
+// collectDeclared records top-level package-level declarations (vars, consts,
+// types, funcs) mapped to their declaration identifier. Methods are skipped.
+func collectDeclared(files []*ast.File, declIdents map[string]*ast.Ident) {
+	for _, f := range files {
 		for _, decl := range f.Decls {
 			switch d := decl.(type) {
 			case *ast.GenDecl:
@@ -113,33 +131,46 @@ func collectDeclared(pkg *ast.Package, declared map[string]int) {
 					switch s := spec.(type) {
 					case *ast.ValueSpec:
 						for _, n := range s.Names {
-							declared[n.Name] = 1
+							declIdents[n.Name] = n
 						}
 					case *ast.TypeSpec:
-						declared[s.Name.Name] = 1
+						declIdents[s.Name.Name] = s.Name
 					}
 				}
 			case *ast.FuncDecl:
-				declared[d.Name.Name] = 1
-				// Method receivers: record the method name too.
-				if d.Recv != nil {
-					// method names are already d.Name
+				if d.Recv == nil {
+					declIdents[d.Name.Name] = d.Name
 				}
 			}
 		}
 	}
 }
 
+// parseDir parses every .go file directly inside dir and groups the resulting
+// files by package name. os.ReadDir returns entries sorted by filename.
+func parseDir(fset *token.FileSet, dir string) (map[string][]*ast.File, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	pkgs := make(map[string][]*ast.File)
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") {
+			continue
+		}
+		filename := filepath.Join(dir, entry.Name())
+		f, err := parser.ParseFile(fset, filename, nil,
+			parser.ParseComments|parser.AllErrors|parser.SkipObjectResolution)
+		if err != nil {
+			return nil, err
+		}
+		pkgs[f.Name.Name] = append(pkgs[f.Name.Name], f)
+	}
+	return pkgs, nil
+}
+
 // osArgs returns the command-line arguments without the program path.
 // os is part of the standard library.
 func osArgs() []string {
 	return os.Args[1:]
-}
-
-// stdoutWriter is an io.Writer that writes to stdout (unused here but kept
-// for consistency with other steps).
-type stdoutWriter struct{}
-
-func (stdoutWriter) Write(p []byte) (int, error) {
-	return fmt.Print(string(p))
 }

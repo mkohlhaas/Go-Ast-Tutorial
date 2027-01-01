@@ -1,0 +1,29 @@
+=== ast.File ===
+Package name: main
+File position: examples/input.go:1:1
+Number of declarations: 7
+Number of imports: 2
+
+=== Imports ===
+  import "\"fmt\"" at examples/input.go:4:2
+  import "\"math\"" at examples/input.go:5:2
+
+=== Top-level declarations ===
+  GenDecl (tok=import) at examples/input.go:3:1
+    spec: *ast.ImportSpec
+    spec: *ast.ImportSpec
+  GenDecl (tok=type) at examples/input.go:9:1
+    spec: *ast.TypeSpec
+  FuncDecl Area at examples/input.go:14:1
+  FuncDecl Greet at examples/input.go:19:1
+  GenDecl (tok=const) at examples/input.go:23:1
+    spec: *ast.ValueSpec
+    spec: *ast.ValueSpec
+  GenDecl (tok=var) at examples/input.go:28:1
+    spec: *ast.ValueSpec
+    spec: *ast.ValueSpec
+  FuncDecl main at examples/input.go:33:1
+
+=== Position example ===
+f.Pos() = 1
+Resolved: examples/input.go:1:1

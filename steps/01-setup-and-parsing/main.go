@@ -15,6 +15,8 @@ func main() {
 	//   - parser.ParseFile: parses a single Go source file into an *ast.File.
 	//   - ast.File: the root of a Go AST; contains Name, Decl (decls), Imports, etc.
 	//   - Positions: every AST node has Pos/End of type token.Pos, resolved via FileSet.
+	//   - parser.SkipObjectResolution: modern parser flag that skips the
+	//     deprecated, type-blind identifier resolution and keeps only syntax.
 
 	// 1. Create a FileSet. It maps token.Pos values to actual file:line:column positions.
 	fset := token.NewFileSet()
@@ -22,8 +24,10 @@ func main() {
 	// 2. Parse the sample file.
 	// parser.ParseFile(fset, filename, src, mode) returns (*ast.File, error).
 	// mode controls parser features (e.g., parser.ParseComments to keep comments).
+	// SkipObjectResolution is the modern default for tooling: no deprecated
+	// ast.Object resolution is attached to identifiers.
 	src := "examples/input.go"
-	f, err := parser.ParseFile(fset, src, nil, parser.ParseComments)
+	f, err := parser.ParseFile(fset, src, nil, parser.ParseComments|parser.SkipObjectResolution)
 	if err != nil {
 		fmt.Println("parse error:", err)
 		return
@@ -68,7 +72,7 @@ func main() {
 	// === ast.File ===
 	// Package name: main
 	// File position: examples/input.go:1:1
-	// Number of declarations: 8
+	// Number of declarations: 7
 	// Number of imports: 2
 	// ...
 }

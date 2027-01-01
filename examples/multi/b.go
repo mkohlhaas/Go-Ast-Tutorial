@@ -12,3 +12,8 @@ type Counter int
 func (c *Counter) Inc() {
 	*c++
 }
+
+// helper is an unexported helper with no callers.
+func helper() int {
+	return 1
+}

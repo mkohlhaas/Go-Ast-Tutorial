@@ -6,6 +6,7 @@ import (
 	"go/format"
 	"go/parser"
 	"go/token"
+	"strconv"
 )
 
 func main() {
@@ -17,12 +18,14 @@ func main() {
 	//     NOTE: ast.Ident is just a name token; it does not carry scope
 	//     information, so renaming all uses of a name is textual/syntactic
 	//     unless you resolve objects (see step 08).
-	//   - Adding/removing imports: edit f.Imports ([]*ast.ImportSpec).
+	//   - Adding/removing imports: edit the import *ast.GenDecl's Specs (the
+	//     printer prints Decls; f.Imports is only a convenience index).
 	//   - Adding/removing statements: edit a *ast.BlockStmt.List []ast.Stmt.
 	//   - After mutation, re-format with go/format.Node or go/format.Source.
 
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, "examples/input.go", nil, parser.ParseComments)
+	f, err := parser.ParseFile(fset, "examples/input.go", nil,
+		parser.ParseComments|parser.SkipObjectResolution)
 	if err != nil {
 		fmt.Println("parse error:", err)
 		return
@@ -55,7 +58,7 @@ func main() {
 
 	// --- 3. Add a statement to main's body ---
 	fmt.Println("\n=== Add statement to main ===")
-	addStatementToMain(f, `fmt.Println("added statement")`)
+	addStatementToMain(f, "added statement")
 	fmt.Println("main body statements:", len(findFunc(f, "main").Body.List))
 
 	// --- 4. Remove a statement (remove the debug if-block) ---
@@ -78,7 +81,17 @@ func main() {
 	//  "fmt"
 	//  "math"
 	//  "os"
+	// main body statements: 7
+	// main body statements after removal: 6
+	// === go/format.Node output (modified) ===
+	// package main
+	// import (
+	// 	"fmt"
+	// 	"math"
+	// 	"os"
+	// )
 	// ...
+	// 	fmt.Println("added statement")
 }
 
 // renameIdent renames every *ast.Ident with the given old name to new name.
@@ -92,15 +105,30 @@ func renameIdent(f *ast.File, old, new string) {
 }
 
 // addImport adds an import for the given package path if not already present.
+// The import spec must live in a GenDecl in f.Decls; appending only to
+// f.Imports updates the index but never reaches the printer.
 func addImport(f *ast.File, path string) {
 	for _, imp := range f.Imports {
 		if imp.Path.Value == `"`+path+`"` {
 			return // already imported
 		}
 	}
-	f.Imports = append(f.Imports, &ast.ImportSpec{
-		Path: &ast.BasicLit{Kind: token.STRING, Value: `"` + path + `"`},
-	})
+	spec := &ast.ImportSpec{
+		Path: &ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(path)},
+	}
+	f.Imports = append(f.Imports, spec)
+
+	// Insert into the existing import declaration, or create a new one.
+	for _, decl := range f.Decls {
+		if gd, ok := decl.(*ast.GenDecl); ok && gd.Tok == token.IMPORT {
+			gd.Specs = append(gd.Specs, spec)
+			return
+		}
+	}
+	f.Decls = append([]ast.Decl{&ast.GenDecl{
+		Tok:   token.IMPORT,
+		Specs: []ast.Spec{spec},
+	}}, f.Decls...)
 }
 
 // findFunc returns the *ast.FuncDecl with the given name, or nil.
@@ -113,9 +141,9 @@ func findFunc(f *ast.File, name string) *ast.FuncDecl {
 	return nil
 }
 
-// addStatementToMain appends an expression statement calling fmt.Println with
-// the given string literal to main's body.
-func addStatementToMain(f *ast.File, stmt string) {
+// addStatementToMain appends fmt.Println(msg) to main's body, building the
+// string literal argument as a properly quoted BasicLit.
+func addStatementToMain(f *ast.File, msg string) {
 	mainFn := findFunc(f, "main")
 	if mainFn == nil || mainFn.Body == nil {
 		return
@@ -126,7 +154,9 @@ func addStatementToMain(f *ast.File, stmt string) {
 				X:   ast.NewIdent("fmt"),
 				Sel: ast.NewIdent("Println"),
 			},
-			Args: []ast.Expr{&ast.BasicLit{Kind: token.STRING, Value: stmt}},
+			Args: []ast.Expr{
+				&ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(msg)},
+			},
 		},
 	})
 }

@@ -1,0 +1,9 @@
+=== Unexported identifiers with zero uses in package multipkg ===
+  helper          declared at examples/multi/b.go:17:6, 0 references
+
+=== All declared identifiers ===
+  Add             exported=true  refs=0
+  Counter         exported=true  refs=1
+  Person          exported=true  refs=1
+  Subtract        exported=true  refs=0
+  helper          exported=false refs=0

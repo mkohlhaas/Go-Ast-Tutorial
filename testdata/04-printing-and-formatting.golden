@@ -1,0 +1,662 @@
+=== ast.Print (truncated) ===
+     0  *ast.File {
+     1  .  Package: examples/input.go:1:1
+     2  .  Name: *ast.Ident {
+     3  .  .  NamePos: examples/input.go:1:9
+     4  .  .  Name: "main"
+     5  .  }
+     6  .  Decls: []ast.Decl (len = 7) {
+     7  .  .  0: *ast.GenDecl {
+     8  .  .  .  TokPos: examples/input.go:3:1
+     9  .  .  .  Tok: import
+    10  .  .  .  Lparen: examples/input.go:3:8
+    11  .  .  .  Specs: []ast.Spec (len = 2) {
+    12  .  .  .  .  0: *ast.ImportSpec {
+    13  .  .  .  .  .  Path: *ast.BasicLit {
+    14  .  .  .  .  .  .  ValuePos: examples/input.go:4:2
+    15  .  .  .  .  .  .  ValueEnd: examples/input.go:4:7
+    16  .  .  .  .  .  .  Kind: STRING
+    17  .  .  .  .  .  .  Value: "\"fmt\""
+    18  .  .  .  .  .  }
+    19  .  .  .  .  .  EndPos: -
+    20  .  .  .  .  }
+    21  .  .  .  .  1: *ast.ImportSpec {
+    22  .  .  .  .  .  Path: *ast.BasicLit {
+    23  .  .  .  .  .  .  ValuePos: examples/input.go:5:2
+    24  .  .  .  .  .  .  ValueEnd: examples/input.go:5:8
+    25  .  .  .  .  .  .  Kind: STRING
+    26  .  .  .  .  .  .  Value: "\"math\""
+    27  .  .  .  .  .  }
+    28  .  .  .  .  .  EndPos: -
+    29  .  .  .  .  }
+    30  .  .  .  }
+    31  .  .  .  Rparen: examples/input.go:6:1
+    32  .  .  }
+    33  .  .  1: *ast.GenDecl {
+    34  .  .  .  Doc: *ast.CommentGroup {
+    35  .  .  .  .  List: []*ast.Comment (len = 1) {
+    36  .  .  .  .  .  0: *ast.Comment {
+    37  .  .  .  .  .  .  Slash: examples/input.go:8:1
+    38  .  .  .  .  .  .  Text: "// Circle represents a circle with a given radius."
+    39  .  .  .  .  .  }
+    40  .  .  .  .  }
+    41  .  .  .  }
+    42  .  .  .  TokPos: examples/input.go:9:1
+    43  .  .  .  Tok: type
+    44  .  .  .  Lparen: -
+    45  .  .  .  Specs: []ast.Spec (len = 1) {
+    46  .  .  .  .  0: *ast.TypeSpec {
+    47  .  .  .  .  .  Name: *ast.Ident {
+    48  .  .  .  .  .  .  NamePos: examples/input.go:9:6
+    49  .  .  .  .  .  .  Name: "Circle"
+    50  .  .  .  .  .  }
+    51  .  .  .  .  .  Assign: -
+    52  .  .  .  .  .  Type: *ast.StructType {
+    53  .  .  .  .  .  .  Struct: examples/input.go:9:13
+    54  .  .  .  .  .  .  Fields: *ast.FieldList {
+    55  .  .  .  .  .  .  .  Opening: examples/input.go:9:20
+    56  .  .  .  .  .  .  .  List: []*ast.Field (len = 1) {
+    57  .  .  .  .  .  .  .  .  0: *ast.Field {
+    58  .  .  .  .  .  .  .  .  .  Names: []*ast.Ident (len = 1) {
+    59  .  .  .  .  .  .  .  .  .  .  0: *ast.Ident {
+    60  .  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:10:2
+    61  .  .  .  .  .  .  .  .  .  .  .  Name: "Radius"
+    62  .  .  .  .  .  .  .  .  .  .  }
+    63  .  .  .  .  .  .  .  .  .  }
+    64  .  .  .  .  .  .  .  .  .  Type: *ast.Ident {
+    65  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:10:9
+    66  .  .  .  .  .  .  .  .  .  .  Name: "float64"
+    67  .  .  .  .  .  .  .  .  .  }
+    68  .  .  .  .  .  .  .  .  }
+    69  .  .  .  .  .  .  .  }
+    70  .  .  .  .  .  .  .  Closing: examples/input.go:11:1
+    71  .  .  .  .  .  .  }
+    72  .  .  .  .  .  .  Incomplete: false
+    73  .  .  .  .  .  }
+    74  .  .  .  .  }
+    75  .  .  .  }
+    76  .  .  .  Rparen: -
+    77  .  .  }
+    78  .  .  2: *ast.FuncDecl {
+    79  .  .  .  Doc: *ast.CommentGroup {
+    80  .  .  .  .  List: []*ast.Comment (len = 1) {
+    81  .  .  .  .  .  0: *ast.Comment {
+    82  .  .  .  .  .  .  Slash: examples/input.go:13:1
+    83  .  .  .  .  .  .  Text: "// Area computes the area of the circle."
+    84  .  .  .  .  .  }
+    85  .  .  .  .  }
+    86  .  .  .  }
+    87  .  .  .  Recv: *ast.FieldList {
+    88  .  .  .  .  Opening: examples/input.go:14:6
+    89  .  .  .  .  List: []*ast.Field (len = 1) {
+    90  .  .  .  .  .  0: *ast.Field {
+    91  .  .  .  .  .  .  Names: []*ast.Ident (len = 1) {
+    92  .  .  .  .  .  .  .  0: *ast.Ident {
+    93  .  .  .  .  .  .  .  .  NamePos: examples/input.go:14:7
+    94  .  .  .  .  .  .  .  .  Name: "c"
+    95  .  .  .  .  .  .  .  }
+    96  .  .  .  .  .  .  }
+    97  .  .  .  .  .  .  Type: *ast.Ident {
+    98  .  .  .  .  .  .  .  NamePos: examples/input.go:14:9
+    99  .  .  .  .  .  .  .  Name: "Circle"
+   100  .  .  .  .  .  .  }
+   101  .  .  .  .  .  }
+   102  .  .  .  .  }
+   103  .  .  .  .  Closing: examples/input.go:14:15
+   104  .  .  .  }
+   105  .  .  .  Name: *ast.Ident {
+   106  .  .  .  .  NamePos: examples/input.go:14:17
+   107  .  .  .  .  Name: "Area"
+   108  .  .  .  }
+   109  .  .  .  Type: *ast.FuncType {
+   110  .  .  .  .  Func: examples/input.go:14:1
+   111  .  .  .  .  Params: *ast.FieldList {
+   112  .  .  .  .  .  Opening: examples/input.go:14:21
+   113  .  .  .  .  .  Closing: examples/input.go:14:22
+   114  .  .  .  .  }
+   115  .  .  .  .  Results: *ast.FieldList {
+   116  .  .  .  .  .  Opening: -
+   117  .  .  .  .  .  List: []*ast.Field (len = 1) {
+   118  .  .  .  .  .  .  0: *ast.Field {
+   119  .  .  .  .  .  .  .  Type: *ast.Ident {
+   120  .  .  .  .  .  .  .  .  NamePos: examples/input.go:14:24
+   121  .  .  .  .  .  .  .  .  Name: "float64"
+   122  .  .  .  .  .  .  .  }
+   123  .  .  .  .  .  .  }
+   124  .  .  .  .  .  }
+   125  .  .  .  .  .  Closing: -
+   126  .  .  .  .  }
+   127  .  .  .  }
+   128  .  .  .  Body: *ast.BlockStmt {
+   129  .  .  .  .  Lbrace: examples/input.go:14:32
+   130  .  .  .  .  List: []ast.Stmt (len = 1) {
+   131  .  .  .  .  .  0: *ast.ReturnStmt {
+   132  .  .  .  .  .  .  Return: examples/input.go:15:2
+   133  .  .  .  .  .  .  Results: []ast.Expr (len = 1) {
+   134  .  .  .  .  .  .  .  0: *ast.BinaryExpr {
+   135  .  .  .  .  .  .  .  .  X: *ast.BinaryExpr {
+   136  .  .  .  .  .  .  .  .  .  X: *ast.SelectorExpr {
+   137  .  .  .  .  .  .  .  .  .  .  X: *ast.Ident {
+   138  .  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:15:9
+   139  .  .  .  .  .  .  .  .  .  .  .  Name: "math"
+   140  .  .  .  .  .  .  .  .  .  .  }
+   141  .  .  .  .  .  .  .  .  .  .  Sel: *ast.Ident {
+   142  .  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:15:14
+   143  .  .  .  .  .  .  .  .  .  .  .  Name: "Pi"
+   144  .  .  .  .  .  .  .  .  .  .  }
+   145  .  .  .  .  .  .  .  .  .  }
+   146  .  .  .  .  .  .  .  .  .  OpPos: examples/input.go:15:17
+   147  .  .  .  .  .  .  .  .  .  Op: *
+   148  .  .  .  .  .  .  .  .  .  Y: *ast.SelectorExpr {
+   149  .  .  .  .  .  .  .  .  .  .  X: *ast.Ident {
+   150  .  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:15:19
+   151  .  .  .  .  .  .  .  .  .  .  .  Name: "c"
+   152  .  .  .  .  .  .  .  .  .  .  }
+   153  .  .  .  .  .  .  .  .  .  .  Sel: *ast.Ident {
+   154  .  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:15:21
+   155  .  .  .  .  .  .  .  .  .  .  .  Name: "Radius"
+   156  .  .  .  .  .  .  .  .  .  .  }
+   157  .  .  .  .  .  .  .  .  .  }
+   158  .  .  .  .  .  .  .  .  }
+   159  .  .  .  .  .  .  .  .  OpPos: examples/input.go:15:28
+   160  .  .  .  .  .  .  .  .  Op: *
+   161  .  .  .  .  .  .  .  .  Y: *ast.SelectorExpr {
+   162  .  .  .  .  .  .  .  .  .  X: *ast.Ident {
+   163  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:15:30
+   164  .  .  .  .  .  .  .  .  .  .  Name: "c"
+   165  .  .  .  .  .  .  .  .  .  }
+   166  .  .  .  .  .  .  .  .  .  Sel: *ast.Ident {
+   167  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:15:32
+   168  .  .  .  .  .  .  .  .  .  .  Name: "Radius"
+   169  .  .  .  .  .  .  .  .  .  }
+   170  .  .  .  .  .  .  .  .  }
+   171  .  .  .  .  .  .  .  }
+   172  .  .  .  .  .  .  }
+   173  .  .  .  .  .  }
+   174  .  .  .  .  }
+   175  .  .  .  .  Rbrace: examples/input.go:16:1
+   176  .  .  .  }
+   177  .  .  }
+   178  .  .  3: *ast.FuncDecl {
+   179  .  .  .  Doc: *ast.CommentGroup {
+   180  .  .  .  .  List: []*ast.Comment (len = 1) {
+   181  .  .  .  .  .  0: *ast.Comment {
+   182  .  .  .  .  .  .  Slash: examples/input.go:18:1
+   183  .  .  .  .  .  .  Text: "// Greet returns a greeting for the given name."
+   184  .  .  .  .  .  }
+   185  .  .  .  .  }
+   186  .  .  .  }
+   187  .  .  .  Name: *ast.Ident {
+   188  .  .  .  .  NamePos: examples/input.go:19:6
+   189  .  .  .  .  Name: "Greet"
+   190  .  .  .  }
+   191  .  .  .  Type: *ast.FuncType {
+   192  .  .  .  .  Func: examples/input.go:19:1
+   193  .  .  .  .  Params: *ast.FieldList {
+   194  .  .  .  .  .  Opening: examples/input.go:19:11
+   195  .  .  .  .  .  List: []*ast.Field (len = 1) {
+   196  .  .  .  .  .  .  0: *ast.Field {
+   197  .  .  .  .  .  .  .  Names: []*ast.Ident (len = 1) {
+   198  .  .  .  .  .  .  .  .  0: *ast.Ident {
+   199  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:19:12
+   200  .  .  .  .  .  .  .  .  .  Name: "name"
+   201  .  .  .  .  .  .  .  .  }
+   202  .  .  .  .  .  .  .  }
+   203  .  .  .  .  .  .  .  Type: *ast.Ident {
+   204  .  .  .  .  .  .  .  .  NamePos: examples/input.go:19:17
+   205  .  .  .  .  .  .  .  .  Name: "string"
+   206  .  .  .  .  .  .  .  }
+   207  .  .  .  .  .  .  }
+   208  .  .  .  .  .  }
+   209  .  .  .  .  .  Closing: examples/input.go:19:23
+   210  .  .  .  .  }
+   211  .  .  .  .  Results: *ast.FieldList {
+   212  .  .  .  .  .  Opening: -
+   213  .  .  .  .  .  List: []*ast.Field (len = 1) {
+   214  .  .  .  .  .  .  0: *ast.Field {
+   215  .  .  .  .  .  .  .  Type: *ast.Ident {
+   216  .  .  .  .  .  .  .  .  NamePos: examples/input.go:19:25
+   217  .  .  .  .  .  .  .  .  Name: "string"
+   218  .  .  .  .  .  .  .  }
+   219  .  .  .  .  .  .  }
+   220  .  .  .  .  .  }
+   221  .  .  .  .  .  Closing: -
+   222  .  .  .  .  }
+   223  .  .  .  }
+   224  .  .  .  Body: *ast.BlockStmt {
+   225  .  .  .  .  Lbrace: examples/input.go:19:32
+   226  .  .  .  .  List: []ast.Stmt (len = 1) {
+   227  .  .  .  .  .  0: *ast.ReturnStmt {
+   228  .  .  .  .  .  .  Return: examples/input.go:20:2
+   229  .  .  .  .  .  .  Results: []ast.Expr (len = 1) {
+   230  .  .  .  .  .  .  .  0: *ast.BinaryExpr {
+   231  .  .  .  .  .  .  .  .  X: *ast.BasicLit {
+   232  .  .  .  .  .  .  .  .  .  ValuePos: examples/input.go:20:9
+   233  .  .  .  .  .  .  .  .  .  ValueEnd: examples/input.go:20:18
+   234  .  .  .  .  .  .  .  .  .  Kind: STRING
+   235  .  .  .  .  .  .  .  .  .  Value: "\"Hello, \""
+   236  .  .  .  .  .  .  .  .  }
+   237  .  .  .  .  .  .  .  .  OpPos: examples/input.go:20:19
+   238  .  .  .  .  .  .  .  .  Op: +
+   239  .  .  .  .  .  .  .  .  Y: *ast.Ident {
+   240  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:20:21
+   241  .  .  .  .  .  .  .  .  .  Name: "name"
+   242  .  .  .  .  .  .  .  .  }
+   243  .  .  .  .  .  .  .  }
+   244  .  .  .  .  .  .  }
+   245  .  .  .  .  .  }
+   246  .  .  .  .  }
+   247  .  .  .  .  Rbrace: examples/input.go:21:1
+   248  .  .  .  }
+   249  .  .  }
+   250  .  .  4: *ast.GenDecl {
+   251  .  .  .  TokPos: examples/input.go:23:1
+   252  .  .  .  Tok: const
+   253  .  .  .  Lparen: examples/input.go:23:7
+   254  .  .  .  Specs: []ast.Spec (len = 2) {
+   255  .  .  .  .  0: *ast.ValueSpec {
+   256  .  .  .  .  .  Names: []*ast.Ident (len = 1) {
+   257  .  .  .  .  .  .  0: *ast.Ident {
+   258  .  .  .  .  .  .  .  NamePos: examples/input.go:24:2
+   259  .  .  .  .  .  .  .  Name: "DefaultRadius"
+   260  .  .  .  .  .  .  }
+   261  .  .  .  .  .  }
+   262  .  .  .  .  .  Values: []ast.Expr (len = 1) {
+   263  .  .  .  .  .  .  0: *ast.BasicLit {
+   264  .  .  .  .  .  .  .  ValuePos: examples/input.go:24:18
+   265  .  .  .  .  .  .  .  ValueEnd: examples/input.go:24:21
+   266  .  .  .  .  .  .  .  Kind: FLOAT
+   267  .  .  .  .  .  .  .  Value: "1.0"
+   268  .  .  .  .  .  .  }
+   269  .  .  .  .  .  }
+   270  .  .  .  .  }
+   271  .  .  .  .  1: *ast.ValueSpec {
+   272  .  .  .  .  .  Names: []*ast.Ident (len = 1) {
+   273  .  .  .  .  .  .  0: *ast.Ident {
+   274  .  .  .  .  .  .  .  NamePos: examples/input.go:25:2
+   275  .  .  .  .  .  .  .  Name: "PiApprox"
+   276  .  .  .  .  .  .  }
+   277  .  .  .  .  .  }
+   278  .  .  .  .  .  Values: []ast.Expr (len = 1) {
+   279  .  .  .  .  .  .  0: *ast.BasicLit {
+   280  .  .  .  .  .  .  .  ValuePos: examples/input.go:25:18
+   281  .  .  .  .  .  .  .  ValueEnd: examples/input.go:25:25
+   282  .  .  .  .  .  .  .  Kind: FLOAT
+   283  .  .  .  .  .  .  .  Value: "3.14159"
+   284  .  .  .  .  .  .  }
+   285  .  .  .  .  .  }
+   286  .  .  .  .  }
+   287  .  .  .  }
+   288  .  .  .  Rparen: examples/input.go:26:1
+   289  .  .  }
+   290  .  .  5: *ast.GenDecl {
+   291  .  .  .  TokPos: examples/input.go:28:1
+   292  .  .  .  Tok: var
+   293  .  .  .  Lparen: examples/input.go:28:5
+   294  .  .  .  Specs: []ast.Spec (len = 2) {
+   295  .  .  .  .  0: *ast.ValueSpec {
+   296  .  .  .  .  .  Names: []*ast.Ident (len = 1) {
+   297  .  .  .  .  .  .  0: *ast.Ident {
+   298  .  .  .  .  .  .  .  NamePos: examples/input.go:29:2
+   299  .  .  .  .  .  .  .  Name: "version"
+   300  .  .  .  .  .  .  }
+   301  .  .  .  .  .  }
+   302  .  .  .  .  .  Values: []ast.Expr (len = 1) {
+   303  .  .  .  .  .  .  0: *ast.BasicLit {
+   304  .  .  .  .  .  .  .  ValuePos: examples/input.go:29:12
+   305  .  .  .  .  .  .  .  ValueEnd: examples/input.go:29:19
+   306  .  .  .  .  .  .  .  Kind: STRING
+   307  .  .  .  .  .  .  .  Value: "\"1.0.0\""
+   308  .  .  .  .  .  .  }
+   309  .  .  .  .  .  }
+   310  .  .  .  .  }
+   311  .  .  .  .  1: *ast.ValueSpec {
+   312  .  .  .  .  .  Names: []*ast.Ident (len = 1) {
+   313  .  .  .  .  .  .  0: *ast.Ident {
+   314  .  .  .  .  .  .  .  NamePos: examples/input.go:30:2
+   315  .  .  .  .  .  .  .  Name: "debug"
+   316  .  .  .  .  .  .  }
+   317  .  .  .  .  .  }
+   318  .  .  .  .  .  Values: []ast.Expr (len = 1) {
+   319  .  .  .  .  .  .  0: *ast.Ident {
+   320  .  .  .  .  .  .  .  NamePos: examples/input.go:30:12
+   321  .  .  .  .  .  .  .  Name: "false"
+   322  .  .  .  .  .  .  }
+   323  .  .  .  .  .  }
+   324  .  .  .  .  }
+   325  .  .  .  }
+   326  .  .  .  Rparen: examples/input.go:31:1
+   327  .  .  }
+   328  .  .  6: *ast.FuncDecl {
+   329  .  .  .  Name: *ast.Ident {
+   330  .  .  .  .  NamePos: examples/input.go:33:6
+   331  .  .  .  .  Name: "main"
+   332  .  .  .  }
+   333  .  .  .  Type: *ast.FuncType {
+   334  .  .  .  .  Func: examples/input.go:33:1
+   335  .  .  .  .  Params: *ast.FieldList {
+   336  .  .  .  .  .  Opening: examples/input.go:33:10
+   337  .  .  .  .  .  Closing: examples/input.go:33:11
+   338  .  .  .  .  }
+   339  .  .  .  }
+   340  .  .  .  Body: *ast.BlockStmt {
+   341  .  .  .  .  Lbrace: examples/input.go:33:13
+   342  .  .  .  .  List: []ast.Stmt (len = 6) {
+   343  .  .  .  .  .  0: *ast.AssignStmt {
+   344  .  .  .  .  .  .  Lhs: []ast.Expr (len = 1) {
+   345  .  .  .  .  .  .  .  0: *ast.Ident {
+   346  .  .  .  .  .  .  .  .  NamePos: examples/input.go:34:2
+   347  .  .  .  .  .  .  .  .  Name: "c"
+   348  .  .  .  .  .  .  .  }
+   349  .  .  .  .  .  .  }
+   350  .  .  .  .  .  .  TokPos: examples/input.go:34:4
+   351  .  .  .  .  .  .  Tok: :=
+   352  .  .  .  .  .  .  Rhs: []ast.Expr (len = 1) {
+   353  .  .  .  .  .  .  .  0: *ast.CompositeLit {
+   354  .  .  .  .  .  .  .  .  Type: *ast.Ident {
+   355  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:34:7
+   356  .  .  .  .  .  .  .  .  .  Name: "Circle"
+   357  .  .  .  .  .  .  .  .  }
+   358  .  .  .  .  .  .  .  .  Lbrace: examples/input.go:34:13
+   359  .  .  .  .  .  .  .  .  Elts: []ast.Expr (len = 1) {
+   360  .  .  .  .  .  .  .  .  .  0: *ast.KeyValueExpr {
+   361  .  .  .  .  .  .  .  .  .  .  Key: *ast.Ident {
+   362  .  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:34:14
+   363  .  .  .  .  .  .  .  .  .  .  .  Name: "Radius"
+   364  .  .  .  .  .  .  .  .  .  .  }
+   365  .  .  .  .  .  .  .  .  .  .  Colon: examples/input.go:34:20
+   366  .  .  .  .  .  .  .  .  .  .  Value: *ast.Ident {
+   367  .  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:34:22
+   368  .  .  .  .  .  .  .  .  .  .  .  Name: "DefaultRadius"
+   369  .  .  .  .  .  .  .  .  .  .  }
+   370  .  .  .  .  .  .  .  .  .  }
+   371  .  .  .  .  .  .  .  .  }
+   372  .  .  .  .  .  .  .  .  Rbrace: examples/input.go:34:35
+   373  .  .  .  .  .  .  .  .  Incomplete: false
+   374  .  .  .  .  .  .  .  }
+   375  .  .  .  .  .  .  }
+   376  .  .  .  .  .  }
+   377  .  .  .  .  .  1: *ast.ExprStmt {
+   378  .  .  .  .  .  .  X: *ast.CallExpr {
+   379  .  .  .  .  .  .  .  Fun: *ast.SelectorExpr {
+   380  .  .  .  .  .  .  .  .  X: *ast.Ident {
+   381  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:35:2
+   382  .  .  .  .  .  .  .  .  .  Name: "fmt"
+   383  .  .  .  .  .  .  .  .  }
+   384  .  .  .  .  .  .  .  .  Sel: *ast.Ident {
+   385  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:35:6
+   386  .  .  .  .  .  .  .  .  .  Name: "Println"
+   387  .  .  .  .  .  .  .  .  }
+   388  .  .  .  .  .  .  .  }
+   389  .  .  .  .  .  .  .  Lparen: examples/input.go:35:13
+   390  .  .  .  .  .  .  .  Args: []ast.Expr (len = 2) {
+   391  .  .  .  .  .  .  .  .  0: *ast.BasicLit {
+   392  .  .  .  .  .  .  .  .  .  ValuePos: examples/input.go:35:14
+   393  .  .  .  .  .  .  .  .  .  ValueEnd: examples/input.go:35:21
+   394  .  .  .  .  .  .  .  .  .  Kind: STRING
+   395  .  .  .  .  .  .  .  .  .  Value: "\"Area:\""
+   396  .  .  .  .  .  .  .  .  }
+   397  .  .  .  .  .  .  .  .  1: *ast.CallExpr {
+   398  .  .  .  .  .  .  .  .  .  Fun: *ast.SelectorExpr {
+   399  .  .  .  .  .  .  .  .  .  .  X: *ast.Ident {
+   400  .  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:35:23
+   401  .  .  .  .  .  .  .  .  .  .  .  Name: "c"
+   402  .  .  .  .  .  .  .  .  .  .  }
+   403  .  .  .  .  .  .  .  .  .  .  Sel: *ast.Ident {
+   404  .  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:35:25
+   405  .  .  .  .  .  .  .  .  .  .  .  Name: "Area"
+   406  .  .  .  .  .  .  .  .  .  .  }
+   407  .  .  .  .  .  .  .  .  .  }
+   408  .  .  .  .  .  .  .  .  .  Lparen: examples/input.go:35:29
+   409  .  .  .  .  .  .  .  .  .  Ellipsis: -
+   410  .  .  .  .  .  .  .  .  .  Rparen: examples/input.go:35:30
+   411  .  .  .  .  .  .  .  .  }
+   412  .  .  .  .  .  .  .  }
+   413  .  .  .  .  .  .  .  Ellipsis: -
+   414  .  .  .  .  .  .  .  Rparen: examples/input.go:35:31
+   415  .  .  .  .  .  .  }
+   416  .  .  .  .  .  }
+   417  .  .  .  .  .  2: *ast.ExprStmt {
+   418  .  .  .  .  .  .  X: *ast.CallExpr {
+   419  .  .  .  .  .  .  .  Fun: *ast.SelectorExpr {
+   420  .  .  .  .  .  .  .  .  X: *ast.Ident {
+   421  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:36:2
+   422  .  .  .  .  .  .  .  .  .  Name: "fmt"
+   423  .  .  .  .  .  .  .  .  }
+   424  .  .  .  .  .  .  .  .  Sel: *ast.Ident {
+   425  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:36:6
+   426  .  .  .  .  .  .  .  .  .  Name: "Println"
+   427  .  .  .  .  .  .  .  .  }
+   428  .  .  .  .  .  .  .  }
+   429  .  .  .  .  .  .  .  Lparen: examples/input.go:36:13
+   430  .  .  .  .  .  .  .  Args: []ast.Expr (len = 1) {
+   431  .  .  .  .  .  .  .  .  0: *ast.CallExpr {
+   432  .  .  .  .  .  .  .  .  .  Fun: *ast.Ident {
+   433  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:36:14
+   434  .  .  .  .  .  .  .  .  .  .  Name: "Greet"
+   435  .  .  .  .  .  .  .  .  .  }
+   436  .  .  .  .  .  .  .  .  .  Lparen: examples/input.go:36:19
+   437  .  .  .  .  .  .  .  .  .  Args: []ast.Expr (len = 1) {
+   438  .  .  .  .  .  .  .  .  .  .  0: *ast.BasicLit {
+   439  .  .  .  .  .  .  .  .  .  .  .  ValuePos: examples/input.go:36:20
+   440  .  .  .  .  .  .  .  .  .  .  .  ValueEnd: examples/input.go:36:27
+   441  .  .  .  .  .  .  .  .  .  .  .  Kind: STRING
+   442  .  .  .  .  .  .  .  .  .  .  .  Value: "\"world\""
+   443  .  .  .  .  .  .  .  .  .  .  }
+   444  .  .  .  .  .  .  .  .  .  }
+   445  .  .  .  .  .  .  .  .  .  Ellipsis: -
+   446  .  .  .  .  .  .  .  .  .  Rparen: examples/input.go:36:27
+   447  .  .  .  .  .  .  .  .  }
+   448  .  .  .  .  .  .  .  }
+   449  .  .  .  .  .  .  .  Ellipsis: -
+   450  .  .  .  .  .  .  .  Rparen: examples/input.go:36:28
+   451  .  .  .  .  .  .  }
+   452  .  .  .  .  .  }
+   453  .  .  .  .  .  3: *ast.ExprStmt {
+   454  .  .  .  .  .  .  X: *ast.CallExpr {
+   455  .  .  .  .  .  .  .  Fun: *ast.SelectorExpr {
+   456  .  .  .  .  .  .  .  .  X: *ast.Ident {
+   457  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:37:2
+   458  .  .  .  .  .  .  .  .  .  Name: "fmt"
+   459  .  .  .  .  .  .  .  .  }
+   460  .  .  .  .  .  .  .  .  Sel: *ast.Ident {
+   461  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:37:6
+   462  .  .  .  .  .  .  .  .  .  Name: "Println"
+   463  .  .  .  .  .  .  .  .  }
+   464  .  .  .  .  .  .  .  }
+   465  .  .  .  .  .  .  .  Lparen: examples/input.go:37:13
+   466  .  .  .  .  .  .  .  Args: []ast.Expr (len = 2) {
+   467  .  .  .  .  .  .  .  .  0: *ast.BasicLit {
+   468  .  .  .  .  .  .  .  .  .  ValuePos: examples/input.go:37:14
+   469  .  .  .  .  .  .  .  .  .  ValueEnd: examples/input.go:37:24
+   470  .  .  .  .  .  .  .  .  .  Kind: STRING
+   471  .  .  .  .  .  .  .  .  .  Value: "\"version:\""
+   472  .  .  .  .  .  .  .  .  }
+   473  .  .  .  .  .  .  .  .  1: *ast.Ident {
+   474  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:37:26
+   475  .  .  .  .  .  .  .  .  .  Name: "version"
+   476  .  .  .  .  .  .  .  .  }
+   477  .  .  .  .  .  .  .  }
+   478  .  .  .  .  .  .  .  Ellipsis: -
+   479  .  .  .  .  .  .  .  Rparen: examples/input.go:37:33
+   480  .  .  .  .  .  .  }
+   481  .  .  .  .  .  }
+   482  .  .  .  .  .  4: *ast.IfStmt {
+   483  .  .  .  .  .  .  If: examples/input.go:38:2
+   484  .  .  .  .  .  .  Cond: *ast.Ident {
+   485  .  .  .  .  .  .  .  NamePos: examples/input.go:38:5
+   486  .  .  .  .  .  .  .  Name: "debug"
+   487  .  .  .  .  .  .  }
+   488  .  .  .  .  .  .  Body: *ast.BlockStmt {
+   489  .  .  .  .  .  .  .  Lbrace: examples/input.go:38:11
+   490  .  .  .  .  .  .  .  List: []ast.Stmt (len = 1) {
+   491  .  .  .  .  .  .  .  .  0: *ast.ExprStmt {
+   492  .  .  .  .  .  .  .  .  .  X: *ast.CallExpr {
+   493  .  .  .  .  .  .  .  .  .  .  Fun: *ast.SelectorExpr {
+   494  .  .  .  .  .  .  .  .  .  .  .  X: *ast.Ident {
+   495  .  .  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:39:3
+   496  .  .  .  .  .  .  .  .  .  .  .  .  Name: "fmt"
+   497  .  .  .  .  .  .  .  .  .  .  .  }
+   498  .  .  .  .  .  .  .  .  .  .  .  Sel: *ast.Ident {
+   499  .  .  .  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:39:7
+   500  .  .  .  .  .  .  .  .  .  .  .  .  Name: "Println"
+   501  .  .  .  .  .  .  .  .  .  .  .  }
+   502  .  .  .  .  .  .  .  .  .  .  }
+   503  .  .  .  .  .  .  .  .  .  .  Lparen: examples/input.go:39:14
+   504  .  .  .  .  .  .  .  .  .  .  Args: []ast.Expr (len = 1) {
+   505  .  .  .  .  .  .  .  .  .  .  .  0: *ast.BasicLit {
+   506  .  .  .  .  .  .  .  .  .  .  .  .  ValuePos: examples/input.go:39:15
+   507  .  .  .  .  .  .  .  .  .  .  .  .  ValueEnd: examples/input.go:39:30
+   508  .  .  .  .  .  .  .  .  .  .  .  .  Kind: STRING
+   509  .  .  .  .  .  .  .  .  .  .  .  .  Value: "\"debug mode on\""
+   510  .  .  .  .  .  .  .  .  .  .  .  }
+   511  .  .  .  .  .  .  .  .  .  .  }
+   512  .  .  .  .  .  .  .  .  .  .  Ellipsis: -
+   513  .  .  .  .  .  .  .  .  .  .  Rparen: examples/input.go:39:30
+   514  .  .  .  .  .  .  .  .  .  }
+   515  .  .  .  .  .  .  .  .  }
+   516  .  .  .  .  .  .  .  }
+   517  .  .  .  .  .  .  .  Rbrace: examples/input.go:40:2
+   518  .  .  .  .  .  .  }
+   519  .  .  .  .  .  }
+   520  .  .  .  .  .  5: *ast.AssignStmt {
+   521  .  .  .  .  .  .  Lhs: []ast.Expr (len = 1) {
+   522  .  .  .  .  .  .  .  0: *ast.Ident {
+   523  .  .  .  .  .  .  .  .  NamePos: examples/input.go:41:2
+   524  .  .  .  .  .  .  .  .  Name: "_"
+   525  .  .  .  .  .  .  .  }
+   526  .  .  .  .  .  .  }
+   527  .  .  .  .  .  .  TokPos: examples/input.go:41:4
+   528  .  .  .  .  .  .  Tok: =
+   529  .  .  .  .  .  .  Rhs: []ast.Expr (len = 1) {
+   530  .  .  .  .  .  .  .  0: *ast.SelectorExpr {
+   531  .  .  .  .  .  .  .  .  X: *ast.Ident {
+   532  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:41:6
+   533  .  .  .  .  .  .  .  .  .  Name: "math"
+   534  .  .  .  .  .  .  .  .  }
+   535  .  .  .  .  .  .  .  .  Sel: *ast.Ident {
+   536  .  .  .  .  .  .  .  .  .  NamePos: examples/input.go:41:11
+   537  .  .  .  .  .  .  .  .  .  Name: "Sqrt"
+   538  .  .  .  .  .  .  .  .  }
+   539  .  .  .  .  .  .  .  }
+   540  .  .  .  .  .  .  }
+   541  .  .  .  .  .  }
+   542  .  .  .  .  }
+   543  .  .  .  .  Rbrace: examples/input.go:42:1
+   544  .  .  .  }
+   545  .  .  }
+   546  .  }
+   547  .  FileStart: examples/input.go:1:1
+   548  .  FileEnd: examples/input.go:42:3
+   549  .  Imports: []*ast.ImportSpec (len = 2) {
+   550  .  .  0: *(obj @ 12)
+   551  .  .  1: *(obj @ 21)
+   552  .  }
+   553  .  Comments: []*ast.CommentGroup (len = 3) {
+   554  .  .  0: *(obj @ 34)
+   555  .  .  1: *(obj @ 79)
+   556  .  .  2: *(obj @ 179)
+   557  .  }
+   558  .  GoVersion: ""
+   559  }
+
+=== printer.Fprint (with comments) ===
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+// Circle represents a circle with a given radius.
+type Circle struct {
+	Radius float64
+}
+
+// Area computes the area of the circle.
+func (c Circle) Area() float64 {
+	return math.Pi * c.Radius * c.Radius
+}
+
+// Greet returns a greeting for the given name.
+func Greet(name string) string {
+	return "Hello, " + name
+}
+
+const (
+	DefaultRadius	= 1.0
+	PiApprox	= 3.14159
+)
+
+var (
+	version	= "1.0.0"
+	debug	= false
+)
+
+func main() {
+	c := Circle{Radius: DefaultRadius}
+	fmt.Println("Area:", c.Area())
+	fmt.Println(Greet("world"))
+	fmt.Println("version:", version)
+	if debug {
+		fmt.Println("debug mode on")
+	}
+	_ = math.Sqrt
+}
+
+=== printer.Config (tab indent=2) ===
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+// Circle represents a circle with a given radius.
+type Circle struct {
+	Radius float64
+}
+
+// Area computes the area of the circle.
+func (c Circle) Area() float64 {
+	return math.Pi * c.Radius * c.Radius
+}
+
+// Greet returns a greeting for the given name.
+func Greet(name string) string {
+	return "Hello, " + name
+}
+
+const (
+	DefaultRadius = 1.0
+	PiApprox      = 3.14159
+)
+
+var (
+	version = "1.0.0"
+	debug   = false
+)
+
+func main() {
+	c := Circle{Radius: DefaultRadius}
+	fmt.Println("Area:", c.Area())
+	fmt.Println(Greet("world"))
+	fmt.Println("version:", version)
+	if debug {
+		fmt.Println("debug mode on")
+	}
+	_ = math.Sqrt
+}
+
+=== go/format.Source ===
+package main
+
+func main() {
+	fmt.Println("hello")
+}
+
+=== go/format.Node (function declaration) ===
+// Greet returns a greeting for the given name.
+func Greet(name string) string {
+	return "Hello, " + name
+}

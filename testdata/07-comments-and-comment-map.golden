@@ -1,0 +1,25 @@
+=== Declaration doc comments ===
+GenDecl doc (type):
+  // Circle represents a circle with a given radius. at examples/input.go:8:1
+FuncDecl Area doc:
+  // Area computes the area of the circle. at examples/input.go:13:1
+FuncDecl Greet doc:
+  // Greet returns a greeting for the given name. at examples/input.go:18:1
+
+=== File-level comments (f.Comments) ===
+Comment group 0:
+  // Circle represents a circle with a given radius. at examples/input.go:8:1
+Comment group 1:
+  // Area computes the area of the circle. at examples/input.go:13:1
+Comment group 2:
+  // Greet returns a greeting for the given name. at examples/input.go:18:1
+
+=== ast.NewCommentMap ===
+Node *ast.GenDecl has 1 comment group(s)
+Node *ast.FuncDecl has 1 comment group(s)
+Node *ast.FuncDecl has 1 comment group(s)
+
+=== Attaching/detaching comments ===
+Before detach - Greet doc: true
+After detach - Greet doc: false
+Attached new doc comment to Area

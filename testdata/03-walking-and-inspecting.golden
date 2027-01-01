@@ -1,0 +1,80 @@
+=== ast.Inspect: all identifiers ===
+  ident "main" at examples/input.go:1:9
+  ident "Circle" at examples/input.go:9:6
+  ident "Radius" at examples/input.go:10:2
+  ident "float64" at examples/input.go:10:9
+  ident "c" at examples/input.go:14:7
+  ident "Circle" at examples/input.go:14:9
+  ident "Area" at examples/input.go:14:17
+  ident "float64" at examples/input.go:14:24
+  ident "math" at examples/input.go:15:9
+  ident "Pi" at examples/input.go:15:14
+  ident "c" at examples/input.go:15:19
+  ident "Radius" at examples/input.go:15:21
+  ident "c" at examples/input.go:15:30
+  ident "Radius" at examples/input.go:15:32
+  ident "Greet" at examples/input.go:19:6
+  ident "name" at examples/input.go:19:12
+  ident "string" at examples/input.go:19:17
+  ident "string" at examples/input.go:19:25
+  ident "name" at examples/input.go:20:21
+  ident "DefaultRadius" at examples/input.go:24:2
+  ident "PiApprox" at examples/input.go:25:2
+  ident "version" at examples/input.go:29:2
+  ident "debug" at examples/input.go:30:2
+  ident "false" at examples/input.go:30:12
+  ident "main" at examples/input.go:33:6
+  ident "c" at examples/input.go:34:2
+  ident "Circle" at examples/input.go:34:7
+  ident "Radius" at examples/input.go:34:14
+  ident "DefaultRadius" at examples/input.go:34:22
+  ident "fmt" at examples/input.go:35:2
+  ident "Println" at examples/input.go:35:6
+  ident "c" at examples/input.go:35:23
+  ident "Area" at examples/input.go:35:25
+  ident "fmt" at examples/input.go:36:2
+  ident "Println" at examples/input.go:36:6
+  ident "Greet" at examples/input.go:36:14
+  ident "fmt" at examples/input.go:37:2
+  ident "Println" at examples/input.go:37:6
+  ident "version" at examples/input.go:37:26
+  ident "debug" at examples/input.go:38:5
+  ident "fmt" at examples/input.go:39:3
+  ident "Println" at examples/input.go:39:7
+  ident "_" at examples/input.go:41:2
+  ident "math" at examples/input.go:41:6
+  ident "Sqrt" at examples/input.go:41:11
+Total identifiers visited: 45
+
+=== ast.Inspect: stop after first FuncDecl ===
+  found a FuncDecl, stopping traversal of this subtree
+  found a FuncDecl, stopping traversal of this subtree
+  found a FuncDecl, stopping traversal of this subtree
+
+=== ast.Walk: custom visitor counting FuncDecls ===
+FuncDecl count via ast.Walk: 3
+
+=== ast.Filter: FilterDecl keeping only the name Greet ===
+FilterDecl kept declaration: true
+CallExpr count: 6
+
+=== Common node types ===
+  GenDecl
+  GenDecl
+  TypeSpec
+  StructType
+  FuncDecl
+  FuncDecl
+  GenDecl
+  ValueSpec
+  ValueSpec
+  GenDecl
+  ValueSpec
+  ValueSpec
+  FuncDecl
+  CallExpr
+  CallExpr
+  CallExpr
+  CallExpr
+  CallExpr
+  CallExpr

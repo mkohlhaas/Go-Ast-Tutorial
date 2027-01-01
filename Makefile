@@ -3,7 +3,8 @@
 #
 # Usage:
 #   make            # build everything and run go vet
-#   make test       # build all steps (there are no external test files)
+#   make test       # run golden-output tests for all steps
+#   make update-golden # regenerate testdata/*.golden
 #   make run-NN     # run a specific step (NN = 01..11)
 #   make run-all    # run all steps in sequence (with default args)
 #   make clean      # remove built binaries
@@ -14,7 +15,7 @@ MODULE  := github.com/schmidh/go-ast-tutorial
 STEPS   := $(wildcard steps/*/)
 STEP_NAMES := $(notdir $(STEPS))
 
-.PHONY: all build test vet fmt clean run-all help $(STEP_NAMES)
+.PHONY: all build test update-golden vet fmt clean run-all help $(STEP_NAMES)
 
 # ---------------------------------------------------------------------------
 # Default target
@@ -28,10 +29,13 @@ build:
 	$(GO) build ./...
 
 # ---------------------------------------------------------------------------
-# Test (just build all steps to ensure they compile)
+# Test (golden-output tests for every step)
 # ---------------------------------------------------------------------------
 test:
-	$(GO) build ./...
+	$(GO) test ./...
+
+update-golden:
+	$(GO) test ./... -update
 
 # ---------------------------------------------------------------------------
 # Vet & fmt
@@ -79,13 +83,13 @@ run-08-ast-objects-and-scopes:
 	$(GO) run ./steps/08-ast-objects-and-scopes
 
 run-09-combined-tool-rename:
-	$(GO) run ./steps/09-combined-tool-rename examples/input.go Add Sum
+	$(GO) run ./steps/09-combined-tool-rename examples/input.go debug verbose
 
 run-10-combined-tool-deadcode:
 	$(GO) run ./steps/10-combined-tool-deadcode examples/multi
 
 run-11-combined-tool-codegen:
-	$(GO) run ./steps/11-combined-tool-codegen examples/input.go
+	$(GO) run ./steps/11-combined-tool-codegen examples/input.go Circle
 
 # ---------------------------------------------------------------------------
 # Run all steps in sequence (sanity check)
@@ -106,7 +110,8 @@ help:
 	@echo "Common targets:"
 	@echo "  make            build all steps and run go vet"
 	@echo "  make build      compile all packages"
-	@echo "  make test       build all steps (compile check)"
+	@echo "  make test       run golden-output tests for all steps"
+	@echo "  make update-golden  regenerate testdata/*.golden"
 	@echo "  make vet        run go vet"
 	@echo "  make fmt        run go fmt"
 	@echo "  make clean      clean build cache and artifacts"
@@ -127,5 +132,5 @@ help:
 	@echo "  make run-all    run all steps in sequence"
 	@echo ""
 	@echo "Examples:"
-	@echo "  go run ./steps/09-combined-tool-rename examples/input.go Add Sum"
-	@echo "  go run ./steps/11-combined-tool-codegen examples/input.go"
+	@echo "  go run ./steps/09-combined-tool-rename examples/input.go debug verbose"
+	@echo "  go run ./steps/11-combined-tool-codegen examples/input.go Circle"

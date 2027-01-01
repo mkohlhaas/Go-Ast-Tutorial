@@ -21,7 +21,8 @@ func main() {
 	//     manipulate the CommentMap directly.
 
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, "examples/input.go", nil, parser.ParseComments)
+	f, err := parser.ParseFile(fset, "examples/input.go", nil,
+		parser.ParseComments|parser.SkipObjectResolution)
 	if err != nil {
 		fmt.Println("parse error:", err)
 		return
@@ -61,8 +62,11 @@ func main() {
 	fmt.Println("\n=== ast.NewCommentMap ===")
 	cm := ast.NewCommentMap(fset, f, f.Comments)
 	// The map keys are AST nodes; values are comment groups associated with them.
-	for node, groups := range cm {
-		fmt.Printf("Node %T has %d comment group(s)\n", node, len(groups))
+	// Iterate f.Decls (not the map) so the output order is deterministic.
+	for _, decl := range f.Decls {
+		if groups, ok := cm[decl]; ok {
+			fmt.Printf("Node %T has %d comment group(s)\n", decl, len(groups))
+		}
 	}
 
 	// Find comments associated with the Circle type declaration.
@@ -95,9 +99,13 @@ func main() {
 	}
 
 	// Attach: create a new comment group and set it as the doc of a decl.
+	// Note: a synthesized comment has no source position (token.NoPos) and is
+	// not in f.Comments, so this only attaches it to the AST node's Doc field;
+	// printing it as source would additionally require valid positions and
+	// adding it to f.Comments.
 	newGroup := &ast.CommentGroup{
 		List: []*ast.Comment{
-			{Text: "// Added by tutorial step 07", Slash: 0},
+			{Text: "// Added by tutorial step 07"},
 		},
 	}
 	for _, decl := range f.Decls {

@@ -1,0 +1,184 @@
+=== ast.Print (built-from-scratch file) ===
+     0  *ast.File {
+     1  .  Package: -
+     2  .  Name: *ast.Ident {
+     3  .  .  NamePos: -
+     4  .  .  Name: "main"
+     5  .  }
+     6  .  Decls: []ast.Decl (len = 4) {
+     7  .  .  0: *ast.GenDecl {
+     8  .  .  .  TokPos: -
+     9  .  .  .  Tok: import
+    10  .  .  .  Lparen: -
+    11  .  .  .  Specs: []ast.Spec (len = 1) {
+    12  .  .  .  .  0: *ast.ImportSpec {
+    13  .  .  .  .  .  Path: *ast.BasicLit {
+    14  .  .  .  .  .  .  ValuePos: -
+    15  .  .  .  .  .  .  ValueEnd: -
+    16  .  .  .  .  .  .  Kind: STRING
+    17  .  .  .  .  .  .  Value: "\"fmt\""
+    18  .  .  .  .  .  }
+    19  .  .  .  .  .  EndPos: -
+    20  .  .  .  .  }
+    21  .  .  .  }
+    22  .  .  .  Rparen: -
+    23  .  .  }
+    24  .  .  1: *ast.GenDecl {
+    25  .  .  .  TokPos: -
+    26  .  .  .  Tok: var
+    27  .  .  .  Lparen: -
+    28  .  .  .  Specs: []ast.Spec (len = 1) {
+    29  .  .  .  .  0: *ast.ValueSpec {
+    30  .  .  .  .  .  Names: []*ast.Ident (len = 1) {
+    31  .  .  .  .  .  .  0: *ast.Ident {
+    32  .  .  .  .  .  .  .  NamePos: -
+    33  .  .  .  .  .  .  .  Name: "x"
+    34  .  .  .  .  .  .  }
+    35  .  .  .  .  .  }
+    36  .  .  .  .  .  Type: *ast.Ident {
+    37  .  .  .  .  .  .  NamePos: -
+    38  .  .  .  .  .  .  Name: "int"
+    39  .  .  .  .  .  }
+    40  .  .  .  .  .  Values: []ast.Expr (len = 1) {
+    41  .  .  .  .  .  .  0: *ast.BasicLit {
+    42  .  .  .  .  .  .  .  ValuePos: -
+    43  .  .  .  .  .  .  .  ValueEnd: -
+    44  .  .  .  .  .  .  .  Kind: INT
+    45  .  .  .  .  .  .  .  Value: "42"
+    46  .  .  .  .  .  .  }
+    47  .  .  .  .  .  }
+    48  .  .  .  .  }
+    49  .  .  .  }
+    50  .  .  .  Rparen: -
+    51  .  .  }
+    52  .  .  2: *ast.GenDecl {
+    53  .  .  .  TokPos: -
+    54  .  .  .  Tok: type
+    55  .  .  .  Lparen: -
+    56  .  .  .  Specs: []ast.Spec (len = 1) {
+    57  .  .  .  .  0: *ast.TypeSpec {
+    58  .  .  .  .  .  Name: *ast.Ident {
+    59  .  .  .  .  .  .  NamePos: -
+    60  .  .  .  .  .  .  Name: "Point"
+    61  .  .  .  .  .  }
+    62  .  .  .  .  .  Assign: -
+    63  .  .  .  .  .  Type: *ast.StructType {
+    64  .  .  .  .  .  .  Struct: -
+    65  .  .  .  .  .  .  Fields: *ast.FieldList {
+    66  .  .  .  .  .  .  .  Opening: -
+    67  .  .  .  .  .  .  .  List: []*ast.Field (len = 1) {
+    68  .  .  .  .  .  .  .  .  0: *ast.Field {
+    69  .  .  .  .  .  .  .  .  .  Names: []*ast.Ident (len = 2) {
+    70  .  .  .  .  .  .  .  .  .  .  0: *ast.Ident {
+    71  .  .  .  .  .  .  .  .  .  .  .  NamePos: -
+    72  .  .  .  .  .  .  .  .  .  .  .  Name: "X"
+    73  .  .  .  .  .  .  .  .  .  .  }
+    74  .  .  .  .  .  .  .  .  .  .  1: *ast.Ident {
+    75  .  .  .  .  .  .  .  .  .  .  .  NamePos: -
+    76  .  .  .  .  .  .  .  .  .  .  .  Name: "Y"
+    77  .  .  .  .  .  .  .  .  .  .  }
+    78  .  .  .  .  .  .  .  .  .  }
+    79  .  .  .  .  .  .  .  .  .  Type: *ast.Ident {
+    80  .  .  .  .  .  .  .  .  .  .  NamePos: -
+    81  .  .  .  .  .  .  .  .  .  .  Name: "int"
+    82  .  .  .  .  .  .  .  .  .  }
+    83  .  .  .  .  .  .  .  .  }
+    84  .  .  .  .  .  .  .  }
+    85  .  .  .  .  .  .  .  Closing: -
+    86  .  .  .  .  .  .  }
+    87  .  .  .  .  .  .  Incomplete: false
+    88  .  .  .  .  .  }
+    89  .  .  .  .  }
+    90  .  .  .  }
+    91  .  .  .  Rparen: -
+    92  .  .  }
+    93  .  .  3: *ast.FuncDecl {
+    94  .  .  .  Name: *ast.Ident {
+    95  .  .  .  .  NamePos: -
+    96  .  .  .  .  Name: "Add"
+    97  .  .  .  }
+    98  .  .  .  Type: *ast.FuncType {
+    99  .  .  .  .  Func: -
+   100  .  .  .  .  Params: *ast.FieldList {
+   101  .  .  .  .  .  Opening: -
+   102  .  .  .  .  .  List: []*ast.Field (len = 1) {
+   103  .  .  .  .  .  .  0: *ast.Field {
+   104  .  .  .  .  .  .  .  Names: []*ast.Ident (len = 2) {
+   105  .  .  .  .  .  .  .  .  0: *ast.Ident {
+   106  .  .  .  .  .  .  .  .  .  NamePos: -
+   107  .  .  .  .  .  .  .  .  .  Name: "a"
+   108  .  .  .  .  .  .  .  .  }
+   109  .  .  .  .  .  .  .  .  1: *ast.Ident {
+   110  .  .  .  .  .  .  .  .  .  NamePos: -
+   111  .  .  .  .  .  .  .  .  .  Name: "b"
+   112  .  .  .  .  .  .  .  .  }
+   113  .  .  .  .  .  .  .  }
+   114  .  .  .  .  .  .  .  Type: *ast.Ident {
+   115  .  .  .  .  .  .  .  .  NamePos: -
+   116  .  .  .  .  .  .  .  .  Name: "int"
+   117  .  .  .  .  .  .  .  }
+   118  .  .  .  .  .  .  }
+   119  .  .  .  .  .  }
+   120  .  .  .  .  .  Closing: -
+   121  .  .  .  .  }
+   122  .  .  .  .  Results: *ast.FieldList {
+   123  .  .  .  .  .  Opening: -
+   124  .  .  .  .  .  List: []*ast.Field (len = 1) {
+   125  .  .  .  .  .  .  0: *ast.Field {
+   126  .  .  .  .  .  .  .  Type: *ast.Ident {
+   127  .  .  .  .  .  .  .  .  NamePos: -
+   128  .  .  .  .  .  .  .  .  Name: "int"
+   129  .  .  .  .  .  .  .  }
+   130  .  .  .  .  .  .  }
+   131  .  .  .  .  .  }
+   132  .  .  .  .  .  Closing: -
+   133  .  .  .  .  }
+   134  .  .  .  }
+   135  .  .  .  Body: *ast.BlockStmt {
+   136  .  .  .  .  Lbrace: -
+   137  .  .  .  .  List: []ast.Stmt (len = 1) {
+   138  .  .  .  .  .  0: *ast.ReturnStmt {
+   139  .  .  .  .  .  .  Return: -
+   140  .  .  .  .  .  .  Results: []ast.Expr (len = 1) {
+   141  .  .  .  .  .  .  .  0: *ast.BinaryExpr {
+   142  .  .  .  .  .  .  .  .  X: *ast.Ident {
+   143  .  .  .  .  .  .  .  .  .  NamePos: -
+   144  .  .  .  .  .  .  .  .  .  Name: "a"
+   145  .  .  .  .  .  .  .  .  }
+   146  .  .  .  .  .  .  .  .  OpPos: -
+   147  .  .  .  .  .  .  .  .  Op: +
+   148  .  .  .  .  .  .  .  .  Y: *ast.Ident {
+   149  .  .  .  .  .  .  .  .  .  NamePos: -
+   150  .  .  .  .  .  .  .  .  .  Name: "b"
+   151  .  .  .  .  .  .  .  .  }
+   152  .  .  .  .  .  .  .  }
+   153  .  .  .  .  .  .  }
+   154  .  .  .  .  .  }
+   155  .  .  .  .  }
+   156  .  .  .  .  Rbrace: -
+   157  .  .  .  }
+   158  .  .  }
+   159  .  }
+   160  .  FileStart: -
+   161  .  FileEnd: -
+   162  .  GoVersion: ""
+   163  }
+
+=== go/format.Node output ===
+package main
+
+import "fmt"
+
+var x int = 42
+
+type Point struct {
+	X, Y int
+}
+
+func Add(a, b int) int {
+	return a + b
+}
+
+=== ast.IsExported ===
+IsExported(Add): true
+IsExported(add): false

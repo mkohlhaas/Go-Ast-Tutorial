@@ -15,15 +15,18 @@ func main() {
 	// Key concepts:
 	//   - ast.Print: writes a debug dump of an AST node (for debugging).
 	//   - printer.Fprint / printer.Config: pretty-print an AST node to an
-	//     io.Writer, preserving comments (unlike go/format which drops them).
+	//     io.Writer, preserving comments.
 	//   - go/format.Source: format source bytes into canonical Go source.
-	//   - go/format.Node: format an AST node (plus optional comments via
-	//     printer.CommentedNode) into canonical Go source.
-	//   - printer.CommentedNode: wraps a node with its comment group so comments
-	//     are preserved when formatting with go/format.Node.
+	//   - go/format.Node: format an AST node into canonical gofmt-style
+	//     source. For a whole *ast.File, comments from f.Comments are kept;
+	//     for a partial node, wrap it in printer.CommentedNode with the
+	//     comment groups to include.
+	//   - printer.CommentedNode: wraps a node with its comment groups so
+	//     comments are printed when formatting a partial node with go/format.Node.
 
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, "examples/input.go", nil, parser.ParseComments)
+	f, err := parser.ParseFile(fset, "examples/input.go", nil,
+		parser.ParseComments|parser.SkipObjectResolution)
 	if err != nil {
 		fmt.Println("parse error:", err)
 		return
@@ -68,8 +71,12 @@ func main( ) {
 	// Find the Greet function and format just it.
 	for _, decl := range f.Decls {
 		if fd, ok := decl.(*ast.FuncDecl); ok && fd.Name.Name == "Greet" {
-			// Wrap in printer.CommentedNode to preserve comments.
-			format.Node(&stdoutWriter{}, fset, &printer.CommentedNode{Node: fd})
+			// Wrap in printer.CommentedNode to preserve the doc comment.
+			cn := &printer.CommentedNode{Node: fd}
+			if fd.Doc != nil {
+				cn.Comments = []*ast.CommentGroup{fd.Doc}
+			}
+			format.Node(&stdoutWriter{}, fset, cn)
 			fmt.Println()
 		}
 	}

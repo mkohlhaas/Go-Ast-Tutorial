@@ -16,15 +16,17 @@ func main() {
 	//     returning false stops traversal of that node's children.
 	//   - ast.Walk: walks the AST using an ast.Visitor (Visit method returns
 	//     the next visitor or nil to stop).
-	//   - ast.Filter: a predicate func(string) bool used with
-	//     ast.FilterDecl/ast.FilterFile/ast.FilterPackage to keep only names
-	//     matching a declaration kind (e.g. "FuncDecl").
+	//   - ast.Filter: a predicate func(name string) bool used with
+	//     ast.FilterDecl/ast.FilterFile/ast.FilterPackage. It trims declared
+	//     names (fields, methods, top-level names) in place; it filters names,
+	//     not node kinds.
 	//   - Common node types: *ast.File, *ast.FuncDecl, *ast.GenDecl,
 	//     *ast.TypeSpec, *ast.ValueSpec, *ast.Ident, *ast.CallExpr,
 	//     *ast.SelectorExpr, *ast.BinaryExpr, *ast.StructType, etc.
 
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, "examples/input.go", nil, parser.ParseComments)
+	f, err := parser.ParseFile(fset, "examples/input.go", nil,
+		parser.ParseComments|parser.SkipObjectResolution)
 	if err != nil {
 		fmt.Println("parse error:", err)
 		return
@@ -62,16 +64,17 @@ func main() {
 	fmt.Println("FuncDecl count via ast.Walk:", fc.count)
 
 	// --- Filtering with ast.Filter ---
-	fmt.Println("\n=== ast.Filter: FilterDecl keeping only FuncDecl names ===")
-	// ast.Filter is a predicate func(string) bool used with ast.FilterDecl/
-	// ast.FilterFile/ast.FilterPackage. Here we filter a single FuncDecl
-	// declaration to keep only names matching "Greet".
+	fmt.Println("\n=== ast.Filter: FilterDecl keeping only the name Greet ===")
+	// ast.Filter is a predicate func(name string) bool used with ast.FilterDecl/
+	// ast.FilterFile/ast.FilterPackage. It trims declared names in place and
+	// reports whether any declared names remain. Here the only top-level name
+	// in Greet's FuncDecl is "Greet", so the declaration is kept unchanged.
 	for _, decl := range f.Decls {
 		if fd, ok := decl.(*ast.FuncDecl); ok && fd.Name.Name == "Greet" {
 			kept := ast.FilterDecl(fd, ast.Filter(func(name string) bool {
 				return name == "Greet"
 			}))
-			fmt.Println("FilterDecl kept names:", kept)
+			fmt.Println("FilterDecl kept declaration:", kept)
 		}
 	}
 
@@ -105,8 +108,9 @@ func main() {
 	//   ident "fmt" at ...
 	//   ident "math" at ...
 	//   ...
-	// Total identifiers visited: N
+	// Total identifiers visited: 45
 	// ...
+	// CallExpr count: 6
 }
 
 // funcCounter implements ast.Visitor, counting FuncDecl nodes.
@@ -130,5 +134,5 @@ func (v callCounterVisitor) Visit(n ast.Node) ast.Visitor {
 	if _, ok := n.(*ast.CallExpr); ok {
 		*v.count++
 	}
-	return nil // no need to descend further into the call for counting
+	return v // keep walking children
 }

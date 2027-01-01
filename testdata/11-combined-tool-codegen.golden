@@ -1,0 +1,7 @@
+=== Generated String() method for Circle ===
+import "fmt"
+
+func (s Circle) String() string {
+	return fmt.Sprintf("Circle{Radius:%v}", s.Radius)
+}
+

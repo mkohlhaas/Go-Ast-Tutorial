@@ -18,8 +18,7 @@ func main() {
 	//   - ast.FuncType: function type (Params, Results).
 	//   - ast.FieldList / ast.Field: parameters, results, struct fields.
 	//   - ast.Ident: identifier; ast.NewIdent(name) creates one.
-	//   - ast.Object / ast.NewObj: symbol table entries (used in scopes).
-	//   - ast.NewPackage: builds an ast.Package from a map of files.
+	//   - ast.IsExported: reports whether a name starts with an uppercase letter.
 
 	fset := token.NewFileSet()
 
@@ -96,9 +95,9 @@ func main() {
 				&ast.ReturnStmt{
 					Results: []ast.Expr{
 						&ast.BinaryExpr{
-							X:   ast.NewIdent("a"),
-							Op:  token.ADD,
-							Y:   ast.NewIdent("b"),
+							X:  ast.NewIdent("a"),
+							Op: token.ADD,
+							Y:  ast.NewIdent("b"),
 						},
 					},
 				},
@@ -124,14 +123,8 @@ func main() {
 	}
 	fmt.Println()
 
-	// --- ast.NewObj / ast.Object example ---
-	fmt.Println("=== ast.Object / ast.NewObj ===")
-	// ast.Object is a symbol-table entry; ast.NewObj(kind, name) creates one.
-	obj := ast.NewObj(ast.Var, "x")
-	fmt.Println("Object kind:", obj.Kind)      // ast.Var
-	fmt.Println("Object name:", obj.Name)      // x
-	fmt.Println("Object is exported:", ast.IsExported(obj.Name))
-
+	// --- ast.IsExported helper ---
+	fmt.Println("=== ast.IsExported ===")
 	// ast.IsExported reports whether an identifier starts with a capital letter.
 	fmt.Println("IsExported(Add):", ast.IsExported("Add"))
 	fmt.Println("IsExported(add):", ast.IsExported("add"))

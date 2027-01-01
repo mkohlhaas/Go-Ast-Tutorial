@@ -5,36 +5,47 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
 )
 
 func main() {
 	// Step 02: Parsing directories
 	//
 	// Key concepts:
-	//   - parser.ParseDir: parses all .go files in a directory into a package AST.
-	//   - ast.Package: maps file name -> *ast.File for all files in a package.
-	//   - parser.ParseDir returns only files belonging to the same package
-	//     (as declared by their package clause); files with other package names
-	//     are reported in the FirstError (or ignored with parser.AllErrors).
+	//   - A Go package is a set of files sharing the same package clause
+	//     (e.g. "package multipkg"), usually in one directory.
+	//   - There is no modern stdlib "ParseDir": collect the .go files yourself
+	//     with os.ReadDir and parse each with parser.ParseFile.
+	//   - parser.SkipObjectResolution keeps the parse purely syntactic.
+	//   - Grouping *ast.File values by f.Name.Name gives you the package view
+	//     without using the deprecated ast.Package type.
 
 	fset := token.NewFileSet()
 
 	// Parse the examples/multi directory (package multipkg).
-	// parser.AllErrors makes it return all parse errors instead of stopping at the first.
-	pkgs, err := parser.ParseDir(fset, "examples/multi", nil, parser.ParseComments|parser.AllErrors)
+	pkgs, err := parseDir(fset, "examples/multi")
 	if err != nil {
 		fmt.Println("parse dir error:", err)
 		return
 	}
 
-	// pkgs is a map keyed by package name -> *ast.Package.
-	// Normally there is exactly one package per directory.
-	for pkgName, pkg := range pkgs {
+	// pkgs is keyed by package name -> []*ast.File.
+	// Normally there is exactly one package per directory; sort for stable output.
+	pkgNames := make([]string, 0, len(pkgs))
+	for name := range pkgs {
+		pkgNames = append(pkgNames, name)
+	}
+	sort.Strings(pkgNames)
+
+	for _, pkgName := range pkgNames {
+		files := pkgs[pkgName]
 		fmt.Printf("=== Package: %s ===\n", pkgName)
 
-		// pkg.Files maps file name -> *ast.File.
-		for fname, f := range pkg.Files {
-			fmt.Printf("  File: %s\n", fname)
+		for _, f := range files {
+			fmt.Printf("  File: %s\n", fset.Position(f.Pos()).Filename)
 			fmt.Printf("    Name: %s\n", f.Name.Name)
 			fmt.Printf("    Declarations: %d\n", len(f.Decls))
 
@@ -60,15 +71,14 @@ func main() {
 	}
 
 	// Combine all files' declarations into one logical view.
-	// ast.NewPackage (used in step 08) builds an ast.Package from an existing map.
 	fmt.Println("\n=== Total files parsed ===")
 	total := 0
-	for _, pkg := range pkgs {
-		total += len(pkg.Files)
+	for _, files := range pkgs {
+		total += len(files)
 	}
 	fmt.Println(total)
 
-	// Expected output (order of files may vary):
+	// Expected output:
 	// === Package: multipkg ===
 	//   File: examples/multi/a.go
 	//     Name: multipkg
@@ -78,10 +88,35 @@ func main() {
 	//     func Add
 	//   File: examples/multi/b.go
 	//     Name: multipkg
-	//     Declarations: 3
+	//     Declarations: 4
 	//     func Subtract
 	//     type Counter
 	//     func Inc
+	//     func helper
 	// === Total files parsed ===
 	// 2
+}
+
+// parseDir parses every .go file directly inside dir and groups the resulting
+// files by package name. os.ReadDir returns entries sorted by filename, so the
+// per-package file order is deterministic.
+func parseDir(fset *token.FileSet, dir string) (map[string][]*ast.File, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	pkgs := make(map[string][]*ast.File)
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") {
+			continue
+		}
+		filename := filepath.Join(dir, entry.Name())
+		f, err := parser.ParseFile(fset, filename, nil,
+			parser.ParseComments|parser.AllErrors|parser.SkipObjectResolution)
+		if err != nil {
+			return nil, err
+		}
+		pkgs[f.Name.Name] = append(pkgs[f.Name.Name], f)
+	}
+	return pkgs, nil
 }

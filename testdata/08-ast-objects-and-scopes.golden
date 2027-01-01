@@ -1,0 +1,32 @@
+=== Identifiers and their syntactic role (context only) ===
+  demo     1:9  declaration (package)
+  x        3:5  declaration (var/const)
+  T        5:6  declaration (type)
+  K        5:16 declaration (field/param)
+  int      5:18 reference (unresolved)
+  f        7:6  declaration (func)
+  param    7:8  declaration (field/param)
+  string   7:14 reference (unresolved)
+  x        8:2  declaration (:=)
+  param    8:7  reference (unresolved)
+  fmt      9:2  reference (unresolved)
+  Println  9:6  selector (.field)
+  x        9:14 reference (unresolved)
+  T        9:17 reference (unresolved)
+  K        9:19 reference (unresolved)
+
+=== What the syntax cannot tell you ===
+  - Both 'x' declarations (package var and local :=) show up as
+    declarations, but nothing links a later 'x' use to one of them;
+    without scopes/types you cannot tell which 'x' a use refers to.
+  - 'K' in T{K: 0} is a struct field key, but syntactically it looks
+    like an ordinary reference (T could be a map or a struct).
+  - 'fmt' could be an imported package name or a local variable.
+  - 'param' in the function body is resolved only by knowing the
+    function's parameter scope, not by its identifier text.
+
+=== Where to go next ===
+  go/types: types.Info{Defs, Uses, Scopes}, ObjectOf
+  Go-Types-Tutorial: lessons 02 (identifiers), 04 (objects/scopes),
+                     09 (running the type checker yourself)
+  Go-Packages-Tutorial: loading real packages

@@ -8,6 +8,7 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -32,7 +33,8 @@ func main() {
 	filePath, structName := osArgs()[0], osArgs()[1]
 
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, filePath, nil, parser.ParseComments)
+	f, err := parser.ParseFile(fset, filePath, nil,
+		parser.ParseComments|parser.SkipObjectResolution)
 	if err != nil {
 		fmt.Println("parse error:", err)
 		return
@@ -65,39 +67,29 @@ func main() {
 		fields = structType.Fields.List
 	}
 
-	// Build format string: "StructName{Field1: %v, Field2: %v}"
-	formatStr := structName + "{"
+	// Build field fragments and selector arguments. Embedded fields (no Names)
+	// are skipped for simplicity.
+	var fragments []string
 	argsList := []ast.Expr{}
-	for i, field := range fields {
-		names := field.Names
-		if len(names) == 0 {
-			// Anonymous/embedded field - skip for simplicity
-			continue
-		}
-		for _, nm := range names {
-			formatStr += nm.Name + ":%v"
-			// argument: s.Field
+	for _, field := range fields {
+		for _, nm := range field.Names {
+			fragments = append(fragments, nm.Name+":%v")
 			argsList = append(argsList, &ast.SelectorExpr{
 				X:   ast.NewIdent("s"), // receiver variable name
 				Sel: ast.NewIdent(nm.Name),
 			})
-			if !(i == len(fields)-1 && len(names) == 1) {
-				formatStr += ", "
-			}
 		}
 	}
-	if len(fields) == 0 {
-		formatStr += "}"
-	} else {
-		formatStr += "}"
-	}
+	formatStr := structName + "{" + strings.Join(fragments, ", ") + "}"
 
 	// Receiver: (s StructName)
 	recvVar := ast.NewIdent("s")
 	recvType := ast.NewIdent(structName)
 
 	// Build: return fmt.Sprintf(formatStr, args...)
-	callArgs := []ast.Expr{&ast.BasicLit{Kind: token.STRING, Value: `"` + formatStr + `"`}}
+	callArgs := []ast.Expr{
+		&ast.BasicLit{Kind: token.STRING, Value: strconv.Quote(formatStr)},
+	}
 	callArgs = append(callArgs, argsList...)
 
 	body := &ast.BlockStmt{
@@ -132,11 +124,19 @@ func main() {
 	}
 
 	fmt.Printf("=== Generated String() method for %s ===\n", structName)
-	// Wrap the method in a complete file so go/format applies full gofmt
-	// styling (formatting a single partial node can wrap oddly).
+	// Wrap the method in a complete file (with the fmt import it needs) so
+	// go/format applies full gofmt styling.
+	importDecl := &ast.GenDecl{
+		Tok: token.IMPORT,
+		Specs: []ast.Spec{
+			&ast.ImportSpec{
+				Path: &ast.BasicLit{Kind: token.STRING, Value: `"fmt"`},
+			},
+		},
+	}
 	genFile := &ast.File{
 		Name:  ast.NewIdent("gen"),
-		Decls: []ast.Decl{method},
+		Decls: []ast.Decl{importDecl, method},
 	}
 	var buf bytes.Buffer
 	if err := format.Node(&buf, fset, genFile); err != nil {
@@ -158,9 +158,15 @@ func main() {
 	}
 
 	// Expected output (for Circle with Radius float64):
+	// import "fmt"
+	//
 	// func (s Circle) String() string {
 	// 	return fmt.Sprintf("Circle{Radius:%v}", s.Radius)
 	// }
+	//
+	// Note: this is a value-receiver method. If String() must satisfy
+	// fmt.Stringer for pointer values only in a specific way you may want a
+	// pointer receiver instead; that choice is out of scope here.
 }
 
 // osArgs returns the command-line arguments without the program path.

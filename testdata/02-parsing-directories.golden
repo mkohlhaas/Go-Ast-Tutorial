@@ -1,0 +1,17 @@
+=== Package: multipkg ===
+  File: examples/multi/a.go
+    Name: multipkg
+    Declarations: 4
+    type Person
+    func SayHello
+    func Add
+  File: examples/multi/b.go
+    Name: multipkg
+    Declarations: 4
+    func Subtract
+    type Counter
+    func Inc
+    func helper
+
+=== Total files parsed ===
+2

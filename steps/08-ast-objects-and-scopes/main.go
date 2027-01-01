@@ -7,139 +7,127 @@ import (
 	"go/token"
 )
 
-func main() {
-	// Step 08: AST objects and scopes (pure go/ast, NO go/types)
-	//
-	// Key concepts:
-	//   - ast.Object: a symbol table entry (Name, Kind, Decl, Data, Type,
-	//     etc.). Kinds: ast.Pkg, ast.Typ, ast.Var, ast.Con, ast.Fun, ast.Bad,
-	//     ast.Lbl.
-	//   - ast.Scope: a symbol table linking objects; has Objects map,
-	//     Parent/Child scopes, and a lookup method.
-	//   - ast.Package: top-level container (Name, Files map, Scope).
-	//   - ast.NewPackage: builds an ast.Package from a map of files and
-	//     creates the package-level scope from all files' declarations.
-	//     Note: it requires an importer to resolve imported identifiers,
-	//     which needs go/types; this tutorial builds the package scope
-	//     manually to stay strictly at the go/ast level.
-	//   - Symbol resolution: scope.Lookup(name) walks up the scope chain
-	//     (local -> package -> universe) to find an object.
-	//   - NOTE: go/ast only gives syntactic/object info, not type info.
-	//     For type checking you need go/types (covered in the sibling
-	//     Go-Packages-Tutorial).
+const demo = `package demo
 
-	// --- Parse the multi-file package ---
+var x = 1
+
+type T struct{ K int }
+
+func f(param string) {
+	x := param
+	fmt.Println(x, T{K: 0})
+}
+`
+
+func main() {
+	// Step 08: What syntax alone can (and can't) resolve
+	//
+	// Key points:
+	//   - go/ast gives you identifiers, positions, and structure — not meaning.
+	//   - Modern tooling parses with parser.SkipObjectResolution; the old
+	//     ast.Object/ast.Scope/ast.Package resolution APIs are deprecated
+	//     because identifier resolution cannot be computed correctly without
+	//     type information.
+	//   - This step only *guesses* an identifier's syntactic role from its
+	//     parent node. It does not build a scope stack or resolve uses.
+	//   - Real resolution lives in go/types (types.Info.Defs, Uses, Scopes,
+	//     ObjectOf). See Go-Types-Tutorial lessons 02, 04, 09; package loading
+	//     is covered by Go-Packages-Tutorial.
+
 	fset := token.NewFileSet()
-	pkgs, err := parser.ParseDir(fset, "examples/multi", nil, parser.ParseComments)
+	f, err := parser.ParseFile(fset, "demo.go", demo, parser.SkipObjectResolution)
 	if err != nil {
 		fmt.Println("parse error:", err)
 		return
 	}
 
-	// There should be exactly one package: multipkg.
-	var target *ast.Package
-	for _, pkg := range pkgs {
-		target = pkg
-		break
-	}
-	if target == nil {
-		fmt.Println("no package found")
-		return
-	}
+	// Walk with a parent stack (ast.Inspect calls the callback with nil on exit).
+	fmt.Println("=== Identifiers and their syntactic role (context only) ===")
+	var stack []ast.Node
+	ast.Inspect(f, func(n ast.Node) bool {
+		if n == nil {
+			stack = stack[:len(stack)-1]
+			return true
+		}
+		if id, ok := n.(*ast.Ident); ok {
+			var parent ast.Node
+			if len(stack) > 0 {
+				parent = stack[len(stack)-1]
+			}
+			pos := fset.Position(id.Pos())
+			fmt.Printf("  %-8s %d:%-2d %s\n", id.Name, pos.Line, pos.Column, identRole(id, parent))
+		}
+		stack = append(stack, n)
+		return true
+	})
 
-	fmt.Printf("Package name: %s\n", target.Name)
-	fmt.Printf("Files: ")
-	for fname := range target.Files {
-		fmt.Printf("%s ", fname)
-	}
-	fmt.Println()
+	fmt.Println("\n=== What the syntax cannot tell you ===")
+	fmt.Println("  - Both 'x' declarations (package var and local :=) show up as")
+	fmt.Println("    declarations, but nothing links a later 'x' use to one of them;")
+	fmt.Println("    without scopes/types you cannot tell which 'x' a use refers to.")
+	fmt.Println("  - 'K' in T{K: 0} is a struct field key, but syntactically it looks")
+	fmt.Println("    like an ordinary reference (T could be a map or a struct).")
+	fmt.Println("  - 'fmt' could be an imported package name or a local variable.")
+	fmt.Println("  - 'param' in the function body is resolved only by knowing the")
+	fmt.Println("    function's parameter scope, not by its identifier text.")
 
-	// --- Build an ast.Package explicitly from the files ---
-	// ast.NewPackage(fset, files, importer, universe) also builds a package
-	// scope, but it requires an importer to resolve imported identifiers
-	// (e.g. "fmt", "string"), which needs go/types. To keep this tutorial
-	// strictly at the go/ast level, we build the package scope manually from
-	// each file's top-level declarations.
-	//
-	// ast.Package groups files by package name and exposes the package-level
-	// Scope whose Objects are the top-level declared symbols.
-	files := make(map[string]*ast.File)
-	for fname, f := range target.Files {
-		files[fname] = f
-	}
-	builtPkg := &ast.Package{
-		Name:  target.Name,
-		Files: files,
-		Scope: ast.NewScope(nil),
-	}
-	// Populate the package scope with each file's top-level objects.
-	for _, f := range files {
-		for _, obj := range f.Scope.Objects {
-			builtPkg.Scope.Insert(obj)
+	fmt.Println("\n=== Where to go next ===")
+	fmt.Println("  go/types: types.Info{Defs, Uses, Scopes}, ObjectOf")
+	fmt.Println("  Go-Types-Tutorial: lessons 02 (identifiers), 04 (objects/scopes),")
+	fmt.Println("                     09 (running the type checker yourself)")
+	fmt.Println("  Go-Packages-Tutorial: loading real packages")
+}
+
+// identRole guesses an identifier's syntactic role from its immediate parent
+// node. It is intentionally shallow: no scope stack, no type information.
+func identRole(id *ast.Ident, parent ast.Node) string {
+	switch p := parent.(type) {
+	case *ast.File:
+		if p.Name == id {
+			return "declaration (package)"
+		}
+	case *ast.AssignStmt:
+		if p.Tok == token.DEFINE && containsExpr(p.Lhs, id) {
+			return "declaration (:=)"
+		}
+	case *ast.ValueSpec:
+		if containsIdent(p.Names, id) {
+			return "declaration (var/const)"
+		}
+	case *ast.TypeSpec:
+		if p.Name == id {
+			return "declaration (type)"
+		}
+	case *ast.FuncDecl:
+		if p.Name == id {
+			return "declaration (func)"
+		}
+	case *ast.Field:
+		if containsIdent(p.Names, id) {
+			return "declaration (field/param)"
+		}
+	case *ast.SelectorExpr:
+		if p.Sel == id {
+			return "selector (.field)"
 		}
 	}
-	fmt.Println("\n=== Package-level objects (built from file scopes) ===")
-	fmt.Printf("Package: %s\n", builtPkg.Name)
-	fmt.Printf("Scope objects at package level: %d\n", len(builtPkg.Scope.Objects))
+	return "reference (unresolved)"
+}
 
-	// --- List package-level objects ---
-	fmt.Println("\n=== Package-level objects ===")
-	for name, obj := range builtPkg.Scope.Objects {
-		fmt.Printf("  %-12s kind=%-6s decl=%T\n", name, obj.Kind, obj.Decl)
-	}
-
-	// --- ast.Object kinds ---
-	fmt.Println("\n=== ast.Object kind constants ===")
-	fmt.Println("ast.Bad  =", ast.Bad)
-	fmt.Println("ast.Pkg  =", ast.Pkg)
-	fmt.Println("ast.Con  =", ast.Con)
-	fmt.Println("ast.Typ  =", ast.Typ)
-	fmt.Println("ast.Var  =", ast.Var)
-	fmt.Println("ast.Fun  =", ast.Fun)
-	fmt.Println("ast.Lbl  =", ast.Lbl)
-
-	// --- Symbol resolution: scope.Lookup ---
-	fmt.Println("\n=== scope.Lookup examples ===")
-	// Look up a type declared in the package.
-	if obj := builtPkg.Scope.Lookup("Person"); obj != nil {
-		fmt.Printf("Lookup Person: %s (kind=%v)\n", obj.Name, obj.Kind)
-	}
-	if obj := builtPkg.Scope.Lookup("Add"); obj != nil {
-		fmt.Printf("Lookup Add: %s (kind=%v)\n", obj.Name, obj.Kind)
-	}
-	if obj := builtPkg.Scope.Lookup("Counter"); obj != nil {
-		fmt.Printf("Lookup Counter: %s (kind=%v)\n", obj.Name, obj.Kind)
-	}
-	// Not found returns nil.
-	if obj := builtPkg.Scope.Lookup("DoesNotExist"); obj == nil {
-		fmt.Println("Lookup DoesNotExist: not found (nil)")
-	}
-
-	// --- Inspect a single object's fields ---
-	fmt.Println("\n=== Object field details ===")
-	if obj := builtPkg.Scope.Lookup("Person"); obj != nil {
-		fmt.Printf("Name: %s\n", obj.Name)
-		fmt.Printf("Kind: %v\n", obj.Kind)
-		if obj.Decl != nil {
-			fmt.Printf("Decl type: %T\n", obj.Decl)
+func containsIdent(list []*ast.Ident, target *ast.Ident) bool {
+	for _, id := range list {
+		if id == target {
+			return true
 		}
 	}
+	return false
+}
 
-	// --- Note about scope hierarchy ---
-	fmt.Println("\n=== Scope hierarchy note ===")
-	fmt.Println("Package scope has no parent in this simple model.")
-	fmt.Println("In full programs, each function body creates a child scope,")
-	fmt.Println("and the universe scope (ast.Univ) is the ultimate parent.")
-
-	// Expected output (excerpt):
-	// Package name: multipkg
-	// Files: examples/multi/a.go examples/multi/b.go
-	// ...
-	// Package-level objects:
-	//   Person        kind=typ   decl=*ast.TypeSpec
-	//   SayHello      kind=fun   decl=*ast.FuncDecl
-	//   Add           kind=fun   decl=*ast.FuncDecl
-	//   Subtract      kind=fun   decl=*ast.FuncDecl
-	//   Counter       kind=typ   decl=*ast.TypeSpec
-	//   Inc           kind=fun   decl=*ast.FuncDecl
+func containsExpr(list []ast.Expr, target *ast.Ident) bool {
+	for _, expr := range list {
+		if id, ok := expr.(*ast.Ident); ok && id == target {
+			return true
+		}
+	}
+	return false
 }

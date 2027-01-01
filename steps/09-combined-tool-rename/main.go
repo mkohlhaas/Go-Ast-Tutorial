@@ -29,7 +29,8 @@ func main() {
 	filePath, oldName, newName := args[0], args[1], args[2]
 
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, filePath, nil, parser.ParseComments)
+	f, err := parser.ParseFile(fset, filePath, nil,
+		parser.ParseComments|parser.SkipObjectResolution)
 	if err != nil {
 		fmt.Println("parse error:", err)
 		return
@@ -48,7 +49,8 @@ func main() {
 
 	after := countIdent(f, newName)
 
-	fmt.Printf("Renamed %q -> %q: %d occurrence(s) before, %d after\n",
+	// The counts include declaration identifiers as well as uses.
+	fmt.Printf("Renamed %q -> %q: %d identifier(s) before, %d after\n",
 		oldName, newName, before, after)
 
 	// Print formatted output.
@@ -59,11 +61,15 @@ func main() {
 	}
 
 	// Expected output (example):
-	// Renamed "debug" -> "verbose": 1 occurrence(s) before, 1 after
+	// Renamed "debug" -> "verbose": 2 identifier(s) before, 2 after
 	// === Formatted output ===
 	// package main
 	// ...
-	// var verbose = false
+	// 	verbose   = false
+	// ...
+	// 	if verbose {
+	// 		fmt.Println("debug mode on")
+	// 	}
 }
 
 // countIdent counts the number of *ast.Ident nodes with the given name.
