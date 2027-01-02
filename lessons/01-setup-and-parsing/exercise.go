@@ -2,17 +2,28 @@
 
 package main
 
-import "go/ast"
+import (
+	"go/ast"
+	"log"
+	"strconv"
+)
 
 // countFuncDecls returns the number of top-level *ast.FuncDecl nodes in f.
 func countFuncDecls(f *ast.File) int {
-	// TODO: inspect f.Decls (or walk with ast.Inspect).
-	return 0
+	var count int
+	for _, decl := range f.Decls {
+		if _, ok := decl.(*ast.FuncDecl); ok {
+			count = count + 1
+		}
+	}
+	return count
 }
 
-// importPath returns the unquoted import path of spec,
 // e.g. `"fmt"` -> `fmt`.
 func importPath(spec *ast.ImportSpec) string {
-	// TODO: use strconv.Unquote or trim the surrounding quotes.
-	return ""
+	p, err := strconv.Unquote(spec.Path.Value)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return p
 }

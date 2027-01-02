@@ -35,16 +35,16 @@ func main() {
 
 	// 3. Inspect the top-level AST file node.
 	fmt.Println("=== ast.File ===")
-	fmt.Println("Package name:", f.Name.Name)
-	fmt.Println("File position:", fset.Position(f.Pos()))
-	fmt.Println("Number of declarations:", len(f.Decls))
-	fmt.Println("Number of imports:", len(f.Imports))
+	fmt.Println("Package name:", f.Name.Name)             // main
+	fmt.Println("File position:", fset.Position(f.Pos())) // examples/input.go:1:1
+	fmt.Println("Number of declarations:", len(f.Decls))  // 7
+	fmt.Println("Number of imports:", len(f.Imports))     // 2
 
 	// 4. List imports with their positions.
 	fmt.Println("\n=== Imports ===")
 	for _, imp := range f.Imports {
-		path := imp.Path.Value // includes quotes, e.g. "fmt"
-		fmt.Printf("  import %q at %s\n", path, fset.Position(imp.Pos()))
+		path := imp.Path.Value                                            // includes quotes, e.g. "fmt"
+		fmt.Printf("  import %q at %s\n", path, fset.Position(imp.Pos())) // ["fmt", 'math']
 	}
 
 	// 5. List top-level declarations with their kind.
@@ -62,17 +62,29 @@ func main() {
 		}
 	}
 
+	// === Top-level declarations ===
+	//   GenDecl (tok=import) at examples/input.go:3:1
+	//     spec: *ast.ImportSpec
+	//     spec: *ast.ImportSpec
+	//   GenDecl (tok=type) at examples/input.go:9:1
+	//     spec: *ast.TypeSpec
+	//   FuncDecl Area at examples/input.go:14:1
+	//   FuncDecl Greet at examples/input.go:19:1
+	//   GenDecl (tok=const) at examples/input.go:23:1
+	//     spec: *ast.ValueSpec
+	//     spec: *ast.ValueSpec
+	//   GenDecl (tok=var) at examples/input.go:28:1
+	//     spec: *ast.ValueSpec
+	//     spec: *ast.ValueSpec
+	//   FuncDecl main at examples/input.go:33:1
+
 	// 6. Positions: convert token.Pos to human-readable file:line:column.
 	// token.Pos is an int offset; fset.Position(p) resolves it.
 	fmt.Println("\n=== Position example ===")
 	fmt.Println("f.Pos() =", f.Pos())
 	fmt.Println("Resolved:", fset.Position(f.Pos()))
 
-	// Expected output (positions may vary by formatting):
-	// === ast.File ===
-	// Package name: main
-	// File position: examples/input.go:1:1
-	// Number of declarations: 7
-	// Number of imports: 2
-	// ...
+	// === Position example ===
+	// f.Pos() = 1
+	// Resolved: examples/input.go:1:1
 }
